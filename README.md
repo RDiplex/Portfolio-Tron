@@ -1,1 +1,34 @@
 # Portfolio-Tron
+
+Portfolio de Martin Houziaux dans l'esprit de *Tron : L'Héritage* : une intro 3D où le nom s'allume en néon entre les immeubles, puis une Grille à parcourir au défilement.
+
+## Lancer le site
+
+```bash
+npm install
+npm run dev            # serveur local
+npm run build          # version à mettre en ligne, dans dist/
+npm run build:single   # tout le site dans un seul fichier HTML, dans dist-single/
+```
+
+## Où modifier quoi
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | Tous les textes du site (provisoires pour l'instant) |
+| `src/style.css` | Couleurs, typographie, mise en page |
+| `src/intro.js` | L'intro : ville, caméra, rythme (les clés `[seconde, valeur]`) |
+| `src/grid.js` | La Grille : décor et position de la caméra pour chaque section |
+| `src/glyphs.js` | Le lettrage du nom |
+| `src/neon.js`, `src/blocks.js`, `src/post.js` | Néon, immeubles, halo et rendu final |
+
+## Comportement
+
+- L'intro dure 14,6 secondes et se joue en entier à chaque ouverture, sauf si l'adresse vise une section (`#projets`).
+- Le bouton « Passer l'intro » et la touche Échap mènent directement au site.
+- Si l'appareil peine, la définition baisse, puis le halo est retiré.
+- Avec les animations réduites ou sans WebGL, le contenu reste lisible sans intro.
+
+## Prochaine étape
+
+Moto lumineuse guide, dérésolution, nom du visiteur, mini-jeu caché, mode Clu.

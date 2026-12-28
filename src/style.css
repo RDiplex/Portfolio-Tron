@@ -1,0 +1,196 @@
+:root {
+  color-scheme: dark;
+  --void: #000105;
+  --night: #0a1820;
+  --haze: #8fb4c2;
+  --neon: #aaddee;
+  --ink: #e8f7fc;
+  --enemy: #ff7a1a;
+  --gutter: clamp(20px, 5vw, 76px);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--void); }
+html[data-flat] { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 'Saira Variable', 'Saira', system-ui, sans-serif;
+  overflow-x: clip;
+}
+html[data-phase='intro'] { overflow: hidden; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+a, button { color: inherit; }
+:focus-visible { outline: 2px solid var(--enemy); outline-offset: 5px; }
+
+header {
+  position: fixed;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px var(--gutter);
+  background: linear-gradient(rgb(0 1 5 / 0.85), transparent);
+  transition: opacity 0.8s 0.6s;
+}
+#mark { display: block; width: clamp(150px, 17vw, 230px); padding-block: 14px; }
+#mark svg { display: block; width: 100%; fill: var(--neon); }
+nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
+nav a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--haze);
+  background: linear-gradient(var(--neon), var(--neon)) 0 calc(50% + 15px) / 0 2px no-repeat;
+  transition: color 0.2s, background-size 0.25s cubic-bezier(0.7, 0, 0.1, 1);
+}
+nav a:hover, nav a[aria-current] { color: var(--ink); background-size: 100% 2px; }
+nav a:hover { background-image: linear-gradient(var(--enemy), var(--enemy)); }
+
+main { position: relative; z-index: 1; }
+section { min-height: 150vh; }
+section:first-child, section:last-child { min-height: 100vh; }
+section:focus { outline: none; }
+.pane {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 96px var(--gutter) 48px;
+  max-width: calc(var(--gutter) + 33rem);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+/* Voile sous le texte, pour qu'il reste lisible devant la ville. */
+section:not(#accueil) .pane::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -14vw 0 0;
+  background: linear-gradient(90deg, rgb(0 1 5 / 0.86) 45%, transparent);
+}
+.on .pane { opacity: 1; visibility: visible; }
+/* Pendant un vol, seule la section d'arrivée affiche son texte. */
+html[data-flight] section:not(.goal) .pane { opacity: 0; visibility: hidden; }
+
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+#still { display: none; }
+h2 {
+  margin: 0 0 1.4rem;
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  font-stretch: 125%;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 34px rgb(90 200 235 / 0.55);
+}
+h3 { margin: 0; font-size: 1.4rem; font-stretch: 112%; font-weight: 600; line-height: 1.25; }
+p { margin: 0; max-width: 34rem; text-wrap: pretty; }
+.lead { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.5; }
+.draft { margin-top: 1.6rem; font-size: 0.875rem; color: var(--haze); }
+
+#accueil .pane {
+  max-width: none;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  padding-bottom: 7vh;
+  gap: 1.1rem;
+}
+
+.projects, .floors { list-style: none; margin: 0; padding: 0; width: 100%; }
+.projects li { padding: 1rem 0 1rem 1.3rem; position: relative; color: var(--haze); transition: color 0.25s; }
+.projects li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.55rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid var(--neon);
+  border-radius: 50%;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.projects h3 { color: var(--ink); }
+.projects li:hover { color: var(--ink); }
+.projects li:hover::before { background: var(--enemy); border-color: var(--enemy); box-shadow: 0 0 16px var(--enemy); }
+
+.floors { margin-top: 1.6rem; }
+.floors li { padding: 0.55rem 0; font-size: 1.2rem; font-weight: 500; border-top: 1px solid rgb(170 221 238 / 0.22); }
+
+.go, #skip {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 0;
+  background: var(--edge, var(--neon));
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  isolation: isolate;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  transition: background 0.2s, color 0.2s;
+}
+/* Fond sombre légèrement plus petit : il dessine la bordure, coins coupés compris. */
+.go::before, #skip::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: #020a11;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+  transition: opacity 0.2s;
+}
+.go { margin-top: 0.6rem; }
+#contact .go { margin-top: 1.8rem; }
+.go:hover, #skip:hover { background: var(--enemy); color: var(--void); }
+:is(.go, #skip):is(:hover, :focus-visible)::before { opacity: 0; }
+.go:focus-visible, #skip:focus-visible { outline: none; background: var(--neon); color: var(--void); }
+
+#skip { position: fixed; z-index: 4; right: var(--gutter); bottom: max(28px, env(safe-area-inset-bottom)); }
+html[data-phase='site'] #skip { display: none; }
+html[data-phase='intro'] :is(header, main) { opacity: 0; visibility: hidden; }
+
+/* Sans 3D : le nom dessiné remplace la scène. */
+html[data-flat] #scene { display: none; }
+html[data-flat] body { background: radial-gradient(120% 70% at 50% 100%, var(--night), var(--void)); }
+html[data-flat] #accueil .pane { justify-content: center; }
+html[data-flat] #still { display: block; width: min(86vw, 760px); }
+#still svg { overflow: visible; }
+#still path { fill: none; stroke: var(--neon); stroke-width: 0.05; filter: drop-shadow(0 0 0.12px #4fc3ea); }
+
+@media (max-width: 700px), (max-aspect-ratio: 9/10) {
+  header { flex-direction: column; gap: 0; padding-block: 6px 14px; }
+  #mark { width: 190px; padding-block: 12px 6px; }
+  nav { width: 100%; justify-content: space-between; font-size: 0.9375rem; }
+  .pane { max-width: none; justify-content: flex-end; padding-bottom: 32px; }
+  section:not(#accueil) .pane::before { inset: 0; background: linear-gradient(transparent 36%, rgb(0 1 5 / 0.88) 58%); }
+  h2 { margin-bottom: 0.7rem; }
+  h3 { font-size: 1.2rem; }
+  .projects li { padding-block: 0.5rem; }
+  .projects li::before { top: 0.95rem; }
+  .projects p { font-size: 1rem; line-height: 1.4; }
+  .floors { margin-top: 0.8rem; }
+  .floors li { padding: 0.3rem 0; font-size: 1.05rem; }
+  .draft { margin-top: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition: none !important; }
+}
