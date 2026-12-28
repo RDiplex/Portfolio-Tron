@@ -5,6 +5,7 @@ import { toSVG } from './glyphs.js';
 import { createIntro, INTRO_END } from './intro.js';
 import { createGrid } from './grid.js';
 import { createPost } from './post.js';
+import { createDerez, FORM } from './derez.js';
 import { clamp01, track } from './curves.js';
 
 const root = document.documentElement;
@@ -33,6 +34,9 @@ function start() {
   let ratio = Math.min(devicePixelRatio || 1, 1.5);
 
   const grid = createGrid(innerWidth / innerHeight, (t) => renderer.initTexture(t));
+  const derez = createDerez(small);
+  post.over.scene = derez.scene;
+  post.over.camera = derez.camera;
   let intro = null;
   let introTime = 0;
   let arrive = 1;
@@ -45,14 +49,14 @@ function start() {
   const ride = document.querySelector('#ride');
   const menu = [...document.querySelectorAll('header nav a')];
   let marks = [];
-  let shown = -1;
+  let ridden = -1;
   let way = 1;
   function drawRide() {
     const i = Math.min(marks.length - 2, Math.floor(progress));
     const x = marks[i] + (marks[i + 1] - marks[i]) * (progress - i);
     if (Math.abs(speed) > 0.04) way = Math.sign(speed);
-    if (Math.abs(x - shown) < 0.05) return;
-    shown = x;
+    if (Math.abs(x - ridden) < 0.05) return;
+    ridden = x;
     ride.style.setProperty('--x', `${x.toFixed(1)}px`);
     ride.style.setProperty('--way', way);
   }
@@ -95,16 +99,36 @@ function start() {
     });
   }
 
-  // Le texte d'une section s'efface dès qu'il commence à glisser hors de sa place.
+  // Le texte d'une section se brise en cubes dès qu'il commence à glisser hors de sa place,
+  // et se compose quand on arrive.
   let here = null;
-  function showText() {
+  let shown = null; // section dont le texte est là, ou en train de se composer
+  const paneTop = (s, y) => Math.max(0, s.offsetTop - y) + Math.min(0, s.offsetTop + s.offsetHeight - s.firstElementChild.offsetHeight - y);
+  const topNow = (s) => paneTop(s, flight && s === sections[flight.to] ? flight.y1 : scrollY);
+  function place() {
+    if (flight) return (1 - flight.t) * flight.length <= FORM * 0.72 ? sections[flight.to] : null;
     const h = innerHeight;
-    for (const s of sections) {
+    return sections.find((s) => {
       const out = Math.max(s.offsetTop - scrollY, scrollY - (s.offsetTop + s.offsetHeight - h));
-      s.classList.toggle('on', out <= h * 0.14);
-      if (s === skills) board.classList.toggle('off', out > 0 || Math.abs(progress - 3) > 0.12);
+      return out <= h * (s === shown ? 0.14 : 0.1);
+    });
+  }
+  function showText(dt, instant = calm.matches) {
+    const next = place() ?? null;
+    if (next !== shown) {
+      const way = speed < 0 ? -1 : 1;
+      if (instant) {
+        derez.clear();
+        sections.forEach((s) => derez.show(s, s === next));
+      } else {
+        if (shown) derez.leave(shown, way, topNow);
+        if (next) derez.enter(next, way, topNow);
+      }
+      shown = next;
     }
-    const now = sections.findLast((s) => s.offsetTop <= scrollY + h / 2) ?? sections[0];
+    derez.update(dt, shown, topNow, innerWidth <= 700 || innerWidth / innerHeight <= 0.9);
+    board.classList.toggle('off', topNow(skills) !== 0 || Math.abs(progress - 3) > 0.12);
+    const now = sections.findLast((s) => s.offsetTop <= scrollY + innerHeight / 2) ?? sections[0];
     if (now === here) return;
     here = now;
     markMenu(now);
@@ -148,7 +172,7 @@ function start() {
   function resize() {
     plan();
     marks = [menu[0].offsetLeft + 13, ...menu.map((a) => a.offsetLeft + a.offsetWidth / 2)];
-    shown = -1;
+    ridden = -1;
     const w = innerWidth;
     const h = innerHeight;
     renderer.setPixelRatio(ratio);
@@ -156,6 +180,7 @@ function start() {
     post.composer.setPixelRatio(ratio);
     post.composer.setSize(w, h);
     grid.resize(w, h);
+    derez.resize(w, h);
     intro?.resize(w / h);
   }
 
@@ -169,11 +194,16 @@ function start() {
     flight = null;
     scrollTo(0, 0);
     root.dataset.phase = 'intro';
+    post.over.enabled = false;
+    derez.clear();
+    sections.forEach((s) => derez.show(s, false));
+    shown = null;
   }
 
   function endIntro() {
     intro?.dispose();
     intro = null;
+    post.over.enabled = true;
     root.dataset.phase = 'site';
   }
 
@@ -216,14 +246,9 @@ function start() {
     const gap = Math.abs(index - progress);
     if (gap < 0.01) return;
     flight = { from: progress, to: index, y0: scrollY, y1: top, t: 0, length: 0.95 + 0.12 * Math.max(0, gap - 1) };
-    sections.forEach((s) => s.classList.toggle('goal', s === section));
-    root.dataset.flight = '';
   }
 
-  function land() {
-    flight = null;
-    delete root.dataset.flight;
-  }
+  const land = () => (flight = null);
 
   function travel(dt) {
     const before = progress;
@@ -246,7 +271,33 @@ function start() {
     speed = (speed - w * v) * k;
   }
 
+  // Mode Clu : tout passe à l'orange, en une onde qui part du bouton.
+  const clu = document.querySelector('#clu');
+  const wave = post.final.uWave;
+  clu.addEventListener('click', () => {
+    const on = clu.getAttribute('aria-pressed') !== 'true';
+    const r = clu.getBoundingClientRect();
+    clu.setAttribute('aria-pressed', on);
+    post.final.uCamp.value.set(on ? 0 : 1, on ? 1 : 0);
+    post.final.uFrom.value.set((r.left + 13) / innerWidth, 1 - (r.top + r.height / 2) / innerHeight, innerWidth / innerHeight);
+    wave.value = calm.matches ? 9 : 0;
+    turn();
+  });
+  // Les textes et les photos changent quand l'onde a couvert la moitié de l'écran.
+  let turned = false;
+  function turn() {
+    const on = clu.getAttribute('aria-pressed') === 'true';
+    if (on === turned || wave.value < innerWidth / innerHeight / 2) return;
+    turned = on;
+    root.classList.toggle('clu', on);
+    grid.setClu(on ? 1 : 0);
+  }
+
   function frame(dt) {
+    if (wave.value < 9) {
+      wave.value += dt * (0.6 + wave.value * 2.6);
+      turn();
+    }
     time += dt;
     const k = 1 - Math.exp(-dt * 4);
     pointer.x += (pointer.tx - pointer.x) * k;
@@ -268,7 +319,7 @@ function start() {
       else travel(dt);
       grid.update(progress, speed, calm.matches ? 8 : time, dt, calm.matches ? { x: 0, y: 0 } : pointer, arrive);
       drawRide();
-      showText();
+      showText(dt);
       tour();
       build(dt);
       drawWires();
@@ -302,10 +353,14 @@ function start() {
   // d'avance, rien ne se prépare en plein trajet.
   function warmUp() {
     post.use(grid.scene, grid.camera);
+    post.over.enabled = true;
+    derez.enter(sections[1], 1, () => 0);
+    derez.warm();
     for (const p of [0, 0.7, 1, 1.8, 3, 4, 5]) {
       grid.update(p, 0, 0, 0, pointer, 1);
       post.composer.render(0);
     }
+    derez.clear();
   }
 
   root.dataset.live = '';
@@ -397,6 +452,7 @@ function start() {
         arrive = a;
         time = 6;
         for (let i = 0; i < 12; i++) build(1);
+        showText(9, true);
         frame(0.0001);
       },
       // Avance de `n` images depuis la position de défilement `y`.
@@ -429,6 +485,8 @@ try {
   console.warn('Scène 3D indisponible', error);
   root.dataset.phase = 'site';
   root.dataset.flat = '';
+  const clu = document.querySelector('#clu');
+  clu.onclick = () => clu.setAttribute('aria-pressed', root.classList.toggle('clu'));
   noReplay();
 }
 

@@ -22,6 +22,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | `src/grid.js` | La Grille : décor et position de la caméra pour chaque section |
 | `src/glyphs.js` | Le lettrage du nom |
 | `src/bike.js` | La moto lumineuse : itinéraire, arrêts, traînée |
+| `src/derez.js` | La dérésolution : le texte se brise en cubes et se recompose |
 | `src/neon.js`, `src/blocks.js`, `src/post.js` | Néon, immeubles, halo et rendu final |
 
 ## Comportement
@@ -30,8 +31,9 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 - Le bouton « Passer l'intro » et la touche Échap mènent directement au site.
 - Si l'appareil peine, la définition baisse, puis le halo est retiré.
 - Avec les animations réduites ou sans WebGL, le contenu reste lisible sans intro.
+- Le bouton « Clu » échange le cyan et l'orange dans toute l'image (`src/post.js` pour la 3D, `.clu` dans `src/style.css` pour les textes).
 - Au défilement, chaque projet se présente dans son anneau ; `plan()` dans `src/main.js` règle les arrêts de la caméra.
 
 ## Prochaine étape
 
-Dérésolution, nom du visiteur, mini-jeu caché, mode Clu.
+Nom du visiteur, mini-jeu caché.
