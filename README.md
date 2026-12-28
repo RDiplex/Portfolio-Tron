@@ -16,6 +16,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | Tous les textes du site |
+| `public/` | Icône du site et image de partage (LinkedIn, messageries) |
 | `src/images/` | Les images des fiches ; `anneaux.webp` et `ecrans.webp` regroupent celles affichées dans la scène |
 | `src/style.css` | Couleurs, typographie, mise en page |
 | `src/intro.js` | L'intro : ville, caméra, rythme (les clés `[seconde, valeur]`) |
@@ -25,6 +26,10 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | `src/derez.js` | La dérésolution : le texte se brise en cubes et se recompose |
 | `src/duel.js`, `src/match.js` | Le mini-jeu caché : l'arène, puis les règles et l'adversaire (`LEVELS`) |
 | `src/neon.js`, `src/blocks.js`, `src/post.js` | Néon, immeubles, halo et rendu final |
+
+## Mettre en ligne
+
+Copier le contenu de `dist/` à la racine de martinhouziaux.com. Seul `index.html` y est remplacé : laisser en place `.htaccess`, `robots.txt`, `sitemap.xml`, `img/`, le CV en PDF et les anciennes pages.
 
 ## Comportement
 
