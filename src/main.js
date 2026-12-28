@@ -33,7 +33,24 @@ function start() {
   let time = 0;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
+  const ride = document.querySelector('#ride');
+  const menu = [...document.querySelectorAll('header nav a')];
+  let marks = [];
+  let shown = -1;
+  let way = 1;
+  function drawRide() {
+    const i = Math.min(marks.length - 2, Math.floor(progress));
+    const x = marks[i] + (marks[i + 1] - marks[i]) * (progress - i);
+    if (Math.abs(speed) > 0.04) way = Math.sign(speed);
+    if (Math.abs(x - shown) < 0.05) return;
+    shown = x;
+    ride.style.setProperty('--x', `${x.toFixed(1)}px`);
+    ride.style.setProperty('--way', way);
+  }
+
   function resize() {
+    marks = [menu[0].offsetLeft + 13, ...menu.map((a) => a.offsetLeft + a.offsetWidth / 2)];
+    shown = -1;
     const w = innerWidth;
     const h = innerHeight;
     renderer.setPixelRatio(ratio);
@@ -137,6 +154,7 @@ function start() {
       if (calm.matches) progress = Math.round(scrollTarget());
       else travel(dt);
       grid.update(progress, speed, calm.matches ? 8 : time, dt, calm.matches ? { x: 0, y: 0 } : pointer, arrive);
+      drawRide();
       post.use(grid.scene, grid.camera);
       post.final.uFlash.value = Math.pow(1 - clamp01(arrive * 2.4), 2);
       post.final.uWarp.value = 1 - arrive;
@@ -175,6 +193,7 @@ function start() {
   resize();
   warmUp();
   addEventListener('resize', resize);
+  document.fonts?.ready.then(resize);
   for (const type of ['wheel', 'touchstart']) addEventListener(type, () => flight && land(), { passive: true });
   document.querySelectorAll('a[href^="#"]').forEach((a) =>
     a.addEventListener('click', (e) => {

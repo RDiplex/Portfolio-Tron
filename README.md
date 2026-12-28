@@ -20,6 +20,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | `src/intro.js` | L'intro : ville, caméra, rythme (les clés `[seconde, valeur]`) |
 | `src/grid.js` | La Grille : décor et position de la caméra pour chaque section |
 | `src/glyphs.js` | Le lettrage du nom |
+| `src/bike.js` | La moto lumineuse : itinéraire, arrêts, traînée |
 | `src/neon.js`, `src/blocks.js`, `src/post.js` | Néon, immeubles, halo et rendu final |
 
 ## Comportement
@@ -31,4 +32,4 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 
 ## Prochaine étape
 
-Moto lumineuse guide, dérésolution, nom du visiteur, mini-jeu caché, mode Clu.
+Dérésolution, nom du visiteur, mini-jeu caché, mode Clu.

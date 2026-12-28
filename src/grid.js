@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createNeonName } from './neon.js';
+import { createBike } from './bike.js';
 import { createBlocks, seeded } from './blocks.js';
 import { smooth, track } from './curves.js';
 
@@ -287,8 +288,9 @@ export function createGrid(aspect) {
     });
     const spiral = createSpiral(5200, -640);
     const beam = createBeam(-1190);
-    world.add(spiral.mesh, beam.group);
-    return { world, discs, spiral, beam };
+    const bike = createBike();
+    world.add(spiral.mesh, beam.group, bike.group);
+    return { world, discs, spiral, beam, bike };
   };
 
   const real = build();
@@ -372,6 +374,7 @@ export function createGrid(aspect) {
       glow.forEach((g, k) => (glow[k] = g + ((k === cur.focus ? 1.25 : 0.45) - g) * Math.min(1, dt * 6)));
       for (const s of [real, mirror]) {
         const c = camera.position.z;
+        s.bike.update(p, speed, time, dt, arrive, portrait ? 0.42 : 1);
         s.discs.forEach((d, k) => {
           d.uniforms.uFade.value = smooth(-50, -170, c);
           d.group.visible = c > -440 && c < -50;
