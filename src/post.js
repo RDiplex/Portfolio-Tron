@@ -8,6 +8,11 @@ export function createPost(renderer, { samples = 2 } = {}) {
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples });
   const composer = new EffectComposer(renderer, target);
   const render = new RenderPass(new THREE.Scene(), new THREE.Camera());
+  // Les cubes de la dérésolution, dessinés par-dessus la scène et sous le halo.
+  const over = new RenderPass(new THREE.Scene(), new THREE.Camera());
+  over.clear = false;
+  over.clearDepth = true;
+  over.enabled = false;
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.19, 0.18, 0.32);
   // Le halo est flou par nature : le calculer deux fois plus petit ne se voit pas.
   const sizeBloom = bloom.setSize.bind(bloom);
@@ -35,11 +40,13 @@ export function createPost(renderer, { samples = 2 } = {}) {
       }`,
   });
   composer.addPass(render);
+  composer.addPass(over);
   composer.addPass(bloom);
   composer.addPass(final);
   return {
     composer,
     bloom,
+    over,
     final: final.uniforms,
     use(scene, camera) {
       render.scene = scene;
