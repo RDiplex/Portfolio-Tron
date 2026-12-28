@@ -18,6 +18,7 @@
         <a href="#projets">Projets</a>
         <a href="#a-propos">À propos</a>
         <a href="#competences">Compétences</a>
+        <a href="#passions">Passions</a>
         <a href="#contact">Contact</a>
         <span id="ride" aria-hidden="true">
           <svg viewBox="0 0 34 16"><path class="hull" d="M1 9C2 4 6 3 10 5l4-4h5l3 3c5-1 10 1 11 6l-5-2H20l-3 4h-5l-3-4z" /><circle cx="7" cy="11" r="4" /><circle cx="27" cy="11" r="4" /></svg>
@@ -55,22 +56,37 @@
           <p class="lead">Professionnel du SEO avec près de 4 ans d’expérience, j’aime relever les défis pour positionner un site internet sur les moteurs de recherche. Je cherche toujours les astuces pour être premier !</p>
           <p>Mon parcours en marketing digital, avec un MBA Expert à MyDigitalSchool Lille, puis mon passage chez Mon Kit Solaire m’ont permis de travailler l’optimisation technique, les contenus, le netlinking et le suivi de la performance.</p>
           <p class="now">Aujourd’hui, je suis en recherche d’un poste dans le SEO.</p>
-          <p class="likes">En dehors du SEO : hardware, cinéma, musique, jeux vidéo, sport et automobile.</p>
+          <p class="likes">En dehors du SEO : <a href="#passions" data-screen="0">hardware</a>, <a href="#passions" data-screen="1">cinéma</a>, <a href="#passions" data-screen="2">musique</a>, <a href="#passions" data-screen="3">jeux vidéo</a>, <a href="#passions" data-screen="4">sport</a> et <a href="#passions" data-screen="5">automobile</a>.</p>
         </div>
       </section>
 
       <section id="competences" tabindex="-1">
         <div class="pane">
           <h2>Compétences</h2>
-          <div class="floors">
-            <details name="tour" open><summary>SEO</summary><p>SEO technique, SEO on-page, SEO off-page, SEO éditorial, SEO e-commerce, Fiches produits, Audit SEO, Crawls, Redirections, Recherche de mots-clés, Briefs SEO, Stratégie netlinking.</p></details>
-            <details name="tour"><summary>Analytics et reporting</summary><p>Google Analytics, Google Search Console, Looker Studio, Suivi des KPIs, Reporting SEO, Analyse de données.</p></details>
-            <details name="tour"><summary>Outils SEO</summary><p>SEMrush, Ubersuggest, SEObserver, Screaming Frog, Ahrefs, Majestic, Linkuma, Link Finder, Ereferer.</p></details>
-            <details name="tour"><summary>CMS et développement web</summary><p>WordPress, PrestaShop, HTML, CSS, Python, SQL, Responsive design, Intégration web.</p></details>
-            <details name="tour"><summary>Conversion et automatisation</summary><p>Doofinder, OptinMonster, ChatGPT, Claude AI, Automatisation de process.</p></details>
-            <details name="tour"><summary>Management</summary><p>Gestion de projet, Management, Coordination, Transmission de compétences.</p></details>
-            <details name="tour"><summary>Soft skills</summary><p>Rigueur, Curiosité, Apprentissage rapide, Esprit d’équipe, Proactivité, Anglais (TOEIC 855).</p></details>
-          </div>
+          <dl class="floors">
+            <div><dt>SEO</dt><dd>SEO technique, SEO on-page, SEO off-page, SEO éditorial, SEO <span class="nw">e-commerce</span>, Fiches produits, Audit SEO, Crawls, Redirections, Recherche de mots-clés, Briefs SEO, Stratégie netlinking</dd></div>
+            <div><dt>Analytics et reporting</dt><dd>Google Analytics, Google Search Console, Looker Studio, Suivi des KPIs, Reporting SEO, Analyse de données</dd></div>
+            <div><dt>Outils SEO</dt><dd>SEMrush, Ubersuggest, SEObserver, Screaming Frog, Ahrefs, Majestic, Linkuma, Link Finder, Ereferer</dd></div>
+            <div><dt>CMS et développement web</dt><dd>WordPress, PrestaShop, HTML, CSS, Python, SQL, Responsive design, Intégration web</dd></div>
+            <div><dt>Conversion et automatisation</dt><dd>Doofinder, OptinMonster, ChatGPT, Claude AI, Automatisation de process</dd></div>
+            <div><dt>Management</dt><dd>Gestion de projet, Management, Coordination, Transmission de compétences</dd></div>
+            <div><dt>Soft skills</dt><dd>Rigueur, Curiosité, Apprentissage rapide, Esprit d’équipe, Proactivité, Anglais (TOEIC 855)</dd></div>
+          </dl>
+          <svg id="wires" aria-hidden="true"></svg>
+        </div>
+      </section>
+
+      <section id="passions" tabindex="-1">
+        <div class="pane">
+          <h2>Passions</h2>
+          <ul class="projects">
+            <li><button type="button" data-open="hardware"><strong>Hardware</strong><span>PC assemblés depuis 2015</span></button></li>
+            <li><button type="button" data-open="cinema"><strong>Cinéma</strong><span>Tron : L’Héritage avant tout</span></button></li>
+            <li><button type="button" data-open="musique"><strong>Musique</strong><span>6 289 artistes écoutés</span></button></li>
+            <li><button type="button" data-open="jeux"><strong>Jeux vidéo</strong><span>Plus de 6 000 heures sur WoW</span></button></li>
+            <li><button type="button" data-open="sport"><strong>Sport</strong><span>Abonné au Racing Club de Lens</span></button></li>
+            <li><button type="button" data-open="auto"><strong>Automobile</strong><span>Honda Civic EK4 de 1996</span></button></li>
+          </ul>
         </div>
       </section>
 
@@ -175,6 +191,145 @@
           <img src="/src/images/saxsoldier-1.webp" width="1100" height="619" alt="Menu de SaxSoldier" loading="lazy" />
           <img src="/src/images/saxsoldier-2.webp" width="1100" height="618" alt="Premier niveau" loading="lazy" />
           <img src="/src/images/saxsoldier-3.webp" width="1100" height="621" alt="Deuxième niveau" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-hardware" aria-labelledby="titre-hardware">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-hardware">Hardware</h2>
+        <p>Depuis maintenant 10 ans, j’assemble des PC, que ce soit pour mes configurations personnelles ou pour aider mes amis à monter leur machine de rêve.</p>
+        <p>Ma configuration évolue fréquemment. Grand fan d’overclocking, j’adore pousser les composants dans leurs retranchements pour gratter quelques MHz supplémentaires. Même si c’est devenu moins intéressant qu’avant, le plaisir de tester et de faire des benchmarks reste intact !</p>
+        <h3>Mon setup actuel</h3>
+        <dl class="facts">
+          <div><dt>Boîtier</dt><dd>Corsair 465X blanc</dd></div>
+          <div><dt>Carte mère</dt><dd>MSI MAG B650 Tomahawk WiFi</dd></div>
+          <div><dt>Carte graphique</dt><dd>AMD Radeon RX 6900 XT Sapphire</dd></div>
+          <div><dt>Mémoire</dt><dd>32 Go DDR5 à 6000 MHz</dd></div>
+          <div><dt>Stockage</dt><dd>4 To Crucial M.2 et 1 To HDD</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/hardware-1.webp" width="1100" height="826" alt="Bureau avec trois écrans et une tour noire" loading="lazy" />
+          <img src="/src/images/hardware-2.webp" width="1100" height="826" alt="Un PC en cours de montage sur une table" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-cinema" aria-labelledby="titre-cinema">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-cinema">Cinéma</h2>
+        <p>Grand amateur de cinéma, je m’intéresse à tous les genres, avec un faible pour les grandes sagas épiques et les univers de science-fiction.</p>
+        <div class="star">
+          <h3>Tron : L’Héritage</h3>
+          <p>Mon film préféré absolu. L’esthétique visuelle, la bande-son de Daft Punk, l’univers numérique : un chef-d’œuvre de science-fiction, et l’inspiration de ce site.</p>
+          <button class="go" type="button" data-replay>Revoir l’intro</button>
+        </div>
+        <h3>La Planète au Trésor</h3>
+        <p>Un Disney injustement méconnu qui mélange pirates, espace et aventure. Une pépite d’animation qui m’a marqué.</p>
+        <h3>Mes univers préférés</h3>
+        <p>Le Seigneur des Anneaux, en version longue minimum, Le Hobbit, Star Wars et Indiana Jones.</p>
+        <h3>Marathonien Star Wars</h3>
+        <p>Tous les films d’affilée au cinéma, diplôme de marathon Kinépolis à l’appui : une expérience inoubliable.</p>
+        <div class="shots">
+          <img src="/src/images/cinema-1.webp" width="1100" height="618" alt="Diplôme encadré de marathonien Star Wars" loading="lazy" />
+          <img src="/src/images/cinema-2.webp" width="1050" height="592" alt="Programme d’un marathon du Seigneur des Anneaux sur l’écran d’un cinéma" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-musique" aria-labelledby="titre-musique">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-musique">Musique</h2>
+        <p>J’écoute littéralement de tout ! La musique fait partie intégrante de mon quotidien, que ce soit pour me concentrer, me détendre ou me motiver.</p>
+        <h3>Sur Spotify depuis 2021</h3>
+        <dl class="facts">
+          <div><dt>Écoutes</dt><dd>93 695</dd></div>
+          <div><dt>Heures d’écoute</dt><dd>5 139</dd></div>
+          <div><dt>Titres différents</dt><dd>13 067</dd></div>
+          <div><dt>Artistes différents</dt><dd>6 289</dd></div>
+          <div><dt>Albums différents</dt><dd>7 736</dd></div>
+        </dl>
+        <h3>En concert</h3>
+        <dl class="facts">
+          <div><dt>Metallica</dt><dd>Stade de France, 2016</dd></div>
+          <div><dt>Avenged Sevenfold</dt><dd>Zénith de Lille, 2017</dd></div>
+          <div><dt>Main Square Festival</dt><dd>Arras, 2025</dd></div>
+          <div><dt>Empire of the Sun</dt><dd>Bruxelles, 2025</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/musique-1.webp" width="1100" height="498" alt="Mes artistes les plus écoutés" loading="lazy" />
+          <img src="/src/images/musique-2.webp" width="1100" height="742" alt="Mes titres les plus écoutés" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-jeux" aria-labelledby="titre-jeux">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-jeux">Jeux vidéo</h2>
+        <p>Joueur PC depuis de nombreuses années, après avoir commencé sur console. Les jeux vidéo combinent stratégie, compétition et immersion dans des univers fascinants.</p>
+        <h3>World of Warcraft, mon jeu culte</h3>
+        <p>12 ans de jeu et plus de 6 000 heures passées dans Azeroth. J’ai été membre de plusieurs guildes de haut niveau, spécialisé en PvE, avec des classements serveur obtenus.</p>
+        <h3>Battlefield</h3>
+        <dl class="facts">
+          <div><dt>Battlefield V</dt><dd>Ratio K/D de 2,35 et 54,1 % de victoires</dd></div>
+          <div><dt>Battlefield 6</dt><dd>Ratio K/D de 2,7 et 49,4 % de victoires</dd></div>
+        </dl>
+        <h3>Mes autres favoris</h3>
+        <dl class="facts">
+          <div><dt>Football Manager</dt><dd>2 700 heures de jeu</dd></div>
+          <div><dt>War Thunder</dt><dd>1 324 heures de jeu</dd></div>
+          <div><dt>Borderlands</dt><dd>L’humour déjanté et le gameplay de la saga</dd></div>
+          <div><dt>Skyrim</dt><dd>J’y retourne encore régulièrement</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/jeux-1.webp" width="1100" height="480" alt="Mes statistiques sur Battlefield V" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-sport" aria-labelledby="titre-sport">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-sport">Sport</h2>
+        <h3>Racing Club de Lens</h3>
+        <p>Abonné au club depuis la saison 2020-2021, supporter fidèle des Sang et Or !</p>
+        <h3>Bayern Munich</h3>
+        <p>Fan du Rekordmeister, j’ai eu la chance d’assister à un match à l’Allianz Arena.</p>
+        <h3>Boxe</h3>
+        <p>Amateur de noble art et des grands combats, quand ce n’est pas à 7 h du matin !</p>
+        <h3>Course à pied</h3>
+        <p>Débutant, avec déjà deux courses à mon actif.</p>
+        <dl class="facts">
+          <div><dt>Route du Louvre 2025</dt><dd>10 km en 1 h 10</dd></div>
+          <div><dt>Racing Cross de Lens</dt><dd>6,2 km en 42 min 12 s</dd></div>
+          <div><dt>Record sur 5 km</dt><dd>29 min 54 s</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/sport-1.webp" width="1080" height="608" alt="Le stade Bollaert un jour de match" loading="lazy" />
+          <img src="/src/images/sport-2.webp" width="1100" height="618" alt="L’Allianz Arena de Munich" loading="lazy" />
+          <img src="/src/images/sport-3.webp" width="1100" height="736" alt="Médaille du Racing Cross de Lens" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-auto" aria-labelledby="titre-auto">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-auto">Automobile</h2>
+        <p>Je suis fasciné par les évolutions technologiques du secteur, de la mécanique traditionnelle aux véhicules électriques. Chaque voiture raconte une histoire.</p>
+        <h3>Ma Honda Civic EK4 VTi Ferio</h3>
+        <dl class="facts">
+          <div><dt>Année</dt><dd>1996</dd></div>
+          <div><dt>Kilométrage</dt><dd>208 000 km</dd></div>
+          <div><dt>Moteur</dt><dd>B16A2 VTEC</dd></div>
+          <div><dt>Puissance</dt><dd>160 ch</dd></div>
+        </dl>
+        <h3>Mes marques favorites</h3>
+        <dl class="facts">
+          <div><dt>Mercedes-Benz</dt><dd>Surtout les AMG : C63 W204, E63 et E55 W211, C43, sans oublier la E500 W124</dd></div>
+          <div><dt>Honda</dt><dd>Les Civic des années 90 : EK4, EG6, EG9</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/auto-1.webp" width="1100" height="618" alt="Ma Honda Civic grise, de face" loading="lazy" />
+          <img src="/src/images/auto-2.webp" width="1100" height="618" alt="Ma Honda Civic grise, de dos" loading="lazy" />
         </div>
       </article>
     </dialog>

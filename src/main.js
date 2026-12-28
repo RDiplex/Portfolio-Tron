@@ -17,13 +17,22 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelector('#mark').innerHTML = toSVG(['MARTIN HOUZIAUX']);
 document.querySelector('#still').innerHTML = toSVG(['MARTIN', 'HOUZIAUX']);
 
+const noReplay = () => document.querySelectorAll('#replay, [data-replay]').forEach((b) => (b.hidden = true));
+
+function markMenu(section) {
+  document.querySelectorAll('header nav a').forEach((a) => {
+    if (a.hash === `#${section.id}`) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+}
+
 function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   const small = Math.min(innerWidth, innerHeight) < 600;
   const post = createPost(renderer, { samples: small ? 0 : 2 });
   let ratio = Math.min(devicePixelRatio || 1, 1.5);
 
-  const grid = createGrid(innerWidth / innerHeight);
+  const grid = createGrid(innerWidth / innerHeight, (t) => renderer.initTexture(t));
   let intro = null;
   let introTime = 0;
   let arrive = 1;
@@ -47,6 +56,78 @@ function start() {
     ride.style.setProperty('--x', `${x.toFixed(1)}px`);
     ride.style.setProperty('--way', way);
   }
+
+  // Un trait relie chaque domaine de compétences à son étage de la tour.
+  const floors = [...document.querySelectorAll('.floors > div')];
+  const board = document.querySelector('#wires');
+  board.innerHTML = floors.map(() => `<g><path pathLength="1" /><circle r="4" /></g>`).join('');
+  const wires = [...board.children];
+  function drawWires() {
+    if (Math.abs(progress - 3) > 0.6 || !board.getClientRects().length) return;
+    const ends = floors.map((row, i) => {
+      const r = row.firstElementChild.getBoundingClientRect();
+      return { x0: r.right + 14, y0: r.top + r.height / 2, to: grid.anchor(i) };
+    });
+    const edge = floors[0].getBoundingClientRect().right;
+    const room = Math.min(...ends.map((e) => e.to[0])) - edge;
+    // Les coudes se décalent d'une ligne à l'autre pour que les traits ne se croisent pas.
+    wires.forEach((w, i) => {
+      const { x0, y0, to } = ends[i];
+      const step = to[1] < y0 ? i + 1 : ends.length - i;
+      const bend = edge + room * (0.12 + 0.09 * step);
+      w.firstElementChild.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)}H${bend.toFixed(1)}V${to[1].toFixed(1)}H${to[0].toFixed(1)}`);
+      w.lastElementChild.setAttribute('transform', `translate(${to[0].toFixed(1)} ${to[1].toFixed(1)})`);
+    });
+  }
+
+  // Le texte d'une section s'efface dès qu'il commence à glisser hors de sa place.
+  let here = null;
+  function showText() {
+    const h = innerHeight;
+    for (const s of sections) {
+      const from = s.offsetTop - h * 0.22;
+      const to = s.offsetTop + s.offsetHeight - h * 0.78;
+      s.classList.toggle('on', scrollY >= from && scrollY <= to);
+    }
+    const now = sections[Math.round(progress)];
+    if (now === here) return;
+    here = now;
+    markMenu(now);
+  }
+
+  // Les domaines apparaissent un par un au défilement, tous présents au centre de la section.
+  const skills = document.querySelector('#competences');
+  let built = 0;
+  let since = 0;
+  function build(dt) {
+    since += dt;
+    const f = (scrollY + innerHeight / 2 - skills.offsetTop) / skills.offsetHeight;
+    const want = calm.matches ? floors.length : Math.round(clamp01((f - 0.15) / 0.31) * floors.length);
+    if (want === built || (since < 0.07 && !calm.matches)) return;
+    since = 0;
+    built += Math.sign(want - built) * (calm.matches ? floors.length : 1);
+    floors.forEach((row, i) => row.classList.toggle('up', i < built));
+    wires.forEach((w, i) => w.classList.toggle('up', i < built));
+    grid.setBuilt(built);
+  }
+
+  // Écrans des passions : ils s'allument à tour de rôle tant que personne n'y touche.
+  const passions = [...document.querySelectorAll('#passions li')];
+  let screen = -1;
+  let rest = 0;
+  function showScreen(i, held = false) {
+    rest = held ? -9 : 0;
+    if (i === screen) return;
+    screen = i;
+    grid.setScreen(i);
+    passions.forEach((li, k) => li.classList.toggle('lit', k === i));
+  }
+  function cycle(dt) {
+    if (Math.abs(progress - 4) > 0.3 || calm.matches) return;
+    rest += dt;
+    if (rest > 3) showScreen((screen + 1) % passions.length);
+  }
+  showScreen(1);
 
   function resize() {
     marks = [menu[0].offsetLeft + 13, ...menu.map((a) => a.offsetLeft + a.offsetWidth / 2)];
@@ -155,6 +236,10 @@ function start() {
       else travel(dt);
       grid.update(progress, speed, calm.matches ? 8 : time, dt, calm.matches ? { x: 0, y: 0 } : pointer, arrive);
       drawRide();
+      showText();
+      build(dt);
+      drawWires();
+      cycle(dt);
       post.use(grid.scene, grid.camera);
       post.final.uFlash.value = Math.pow(1 - clamp01(arrive * 2.4), 2);
       post.final.uWarp.value = 1 - arrive;
@@ -184,12 +269,13 @@ function start() {
   // d'avance, rien ne se prépare en plein trajet.
   function warmUp() {
     post.use(grid.scene, grid.camera);
-    for (const p of [0, 0.7, 1, 1.8, 3, 4]) {
+    for (const p of [0, 0.7, 1, 1.8, 3, 4, 5]) {
       grid.update(p, 0, 0, 0, pointer, 1);
       post.composer.render(0);
     }
   }
 
+  root.dataset.live = '';
   resize();
   warmUp();
   addEventListener('resize', resize);
@@ -215,24 +301,48 @@ function start() {
     if (e.key === 'Escape' && intro) endIntro();
   });
   replay.addEventListener('click', () => playIntro());
+  document.querySelector('[data-replay]').addEventListener('click', (e) => {
+    e.target.closest('dialog').close();
+    playIntro();
+  });
 
-  document.querySelectorAll('.floors details').forEach((d, i) => {
-    d.addEventListener('toggle', () => d.open && grid.setFloor(i));
-    d.addEventListener('pointerenter', () => grid.setFloor(i));
-  });
-  document.querySelector('.floors').addEventListener('pointerleave', () => {
-    const i = [...document.querySelectorAll('.floors details')].findIndex((d) => d.open);
-    if (i >= 0) grid.setFloor(i);
-  });
-  document.querySelectorAll('.projects li').forEach((li, i) => {
+  document.querySelectorAll('#projets li').forEach((li, i) => {
     li.addEventListener('pointerenter', () => grid.setFocus(i));
     li.addEventListener('focusin', () => grid.setFocus(i));
+  });
+  floors.forEach((row, i) => {
+    row.addEventListener('pointerenter', () => hold(i));
+    row.addEventListener('pointerleave', () => hold(-1));
+  });
+  function hold(i) {
+    grid.setFloor(i);
+    wires.forEach((w, k) => w.classList.toggle('lit', k === i));
+  }
+
+  passions.forEach((li, i) => {
+    li.addEventListener('pointerenter', () => showScreen(i, true));
+    li.addEventListener('focusin', () => showScreen(i, true));
+  });
+  document.querySelectorAll('[data-screen]').forEach((a) => a.addEventListener('click', () => showScreen(+a.dataset.screen, true)));
+  // Les écrans se survolent et se cliquent aussi directement dans la scène.
+  const under = (e) =>
+    intro || flight || Math.abs(progress - 4) > 0.2 || !e.target.closest?.('main') || e.target.closest('a, button, h2')
+      ? -1
+      : grid.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+  addEventListener('pointermove', (e) => {
+    const i = under(e);
+    root.classList.toggle('over', i >= 0);
+    if (i >= 0) showScreen(i, true);
+  });
+  addEventListener('click', (e) => {
+    const i = under(e);
+    if (i >= 0) passions[i].querySelector('button').click();
   });
 
   const direct = location.hash.length > 1;
   if (calm.matches || direct) root.dataset.phase = 'site';
   else playIntro();
-  if (calm.matches) replay.hidden = true;
+  if (calm.matches) noReplay();
 
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('step')) {
     // Rendu image par image, pour les captures de contrôle.
@@ -251,7 +361,13 @@ function start() {
         speed = 0;
         arrive = a;
         time = 6;
+        for (let i = 0; i < 12; i++) build(1);
         frame(0.0001);
+      },
+      // Avance de `n` images depuis la position de défilement `y`.
+      tick(n = 1, dt = 0.05, y) {
+        if (y !== undefined) scrollTo({ top: y, behavior: 'instant' });
+        for (let i = 0; i < n; i++) frame(dt);
       },
       between(p) {
         progress = p;
@@ -278,7 +394,7 @@ try {
   console.warn('Scène 3D indisponible', error);
   root.dataset.phase = 'site';
   root.dataset.flat = '';
-  replay.hidden = true;
+  noReplay();
 }
 
 // Fiches des projets.
@@ -293,16 +409,16 @@ document.querySelectorAll('dialog').forEach((d) =>
   d.addEventListener('click', (e) => (e.target === d || e.target.closest('.close')) && d.close()),
 );
 
-const links = [...document.querySelectorAll('header nav a')];
-const spy = new IntersectionObserver(
-  (entries) => {
-    for (const e of entries) {
-      e.target.classList.toggle('on', e.isIntersecting);
-      const a = links.find((l) => l.hash === `#${e.target.id}`);
-      if (e.isIntersecting) a?.setAttribute('aria-current', 'true');
-      else a?.removeAttribute('aria-current');
-    }
-  },
-  { rootMargin: '-45% 0px -45% 0px' },
-);
-sections.forEach((s) => spy.observe(s));
+// Sans 3D, la section au milieu de l'écran est repérée par le navigateur.
+if ('flat' in root.dataset) {
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        e.target.classList.toggle('on', e.isIntersecting);
+        if (e.isIntersecting) markMenu(e.target);
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  );
+  sections.forEach((s) => spy.observe(s));
+}

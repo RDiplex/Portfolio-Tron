@@ -4,10 +4,11 @@ import { track } from './curves.js';
 // Itinéraire de la moto sur la Grille : lignes droites et virages à angle droit.
 const ROUTE = [
   [24, 150], [24, -144], [0, -144], [0, -270], [12, -270], [12, -432], [-12, -432], [-12, -522],
-  [12, -522], [12, -708], [-12, -708], [-12, -936], [12, -936], [12, -1150],
+  [12, -522], [12, -708], [-12, -708], [-12, -936], [12, -936], [12, -1206],
+  [-12, -1206], [-12, -1290], [12, -1290], [12, -1430],
 ];
 // Où la moto s'arrête pour chaque section (z), et l'avance qu'elle prend entre deux.
-const STOPS = [-56, -360, -622, -876, -1124];
+const STOPS = [-56, -360, -622, -876, -1128, -1404];
 const RADIUS = 6;
 const TAIL = 260;
 

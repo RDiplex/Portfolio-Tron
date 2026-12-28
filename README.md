@@ -16,7 +16,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | Tous les textes du site |
-| `src/images/` | Les captures des fiches projets |
+| `src/images/` | Les images des fiches ; `ecrans.webp` regroupe celles des six écrans des passions |
 | `src/style.css` | Couleurs, typographie, mise en page |
 | `src/intro.js` | L'intro : ville, caméra, rythme (les clés `[seconde, valeur]`) |
 | `src/grid.js` | La Grille : décor et position de la caméra pour chaque section |
