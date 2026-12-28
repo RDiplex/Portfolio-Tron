@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Martin Houziaux</title>
+    <title>Martin Houziaux, chargé de SEO : portfolio</title>
     <meta name="claude:search" content="Portfolio en 3D dans l'esprit d'un monde numérique nocturne : une ville se dessine en traits de néon, un nom s'allume entre les immeubles, puis le défilement fait traverser une grille lumineuse avec projets, présentation, compétences et contact. Noir, cyan et touches d'orange." />
-    <meta name="description" content="Portfolio de Martin Houziaux." />
+    <meta name="description" content="Chargé de SEO passé par Mon Kit Solaire : technique, contenu, netlinking et reporting. Projets, compétences et contact, à parcourir en 3D." />
     <meta name="theme-color" content="#000105" />
   </head>
   <body>
@@ -18,16 +18,20 @@
         <a href="#projets">Projets</a>
         <a href="#a-propos">À propos</a>
         <a href="#competences">Compétences</a>
+        <a href="#passions">Passions</a>
         <a href="#contact">Contact</a>
+        <span id="ride" aria-hidden="true">
+          <svg viewBox="0 0 34 16"><path class="hull" d="M1 9C2 4 6 3 10 5l4-4h5l3 3c5-1 10 1 11 6l-5-2H20l-3 4h-5l-3-4z" /><circle cx="7" cy="11" r="4" /><circle cx="27" cy="11" r="4" /></svg>
+        </span>
       </nav>
     </header>
 
     <main>
       <section id="accueil" tabindex="-1">
         <div class="pane">
-          <h1>Martin Houziaux</h1>
+          <h1>Martin Houziaux, chargé de SEO</h1>
           <div id="still"></div>
-          <p class="lead">Bienvenue sur la Grille.</p>
+          <p class="lead">Chargé de SEO. Bienvenue sur la Grille.</p>
           <a class="go" href="#projets">Voir les projets</a>
         </div>
       </section>
@@ -36,46 +40,299 @@
         <div class="pane">
           <h2>Projets</h2>
           <ul class="projects">
-            <li><h3>Premier projet</h3><p>Ce que tu as fait, pour qui, et ce que ça a changé.</p></li>
-            <li><h3>Deuxième projet</h3><p>Une phrase suffit : le détail viendra dans la fiche du projet.</p></li>
-            <li><h3>Troisième projet</h3><p>Chaque projet est relié à un disque lumineux.</p></li>
+            <li><button type="button" data-open="kit-solaire"><strong>Mon Kit Solaire</strong><span>Alternance puis CDI en SEO</span><time>2022-2026</time><em><span>Stratégie SEO complète : technique, contenus, netlinking et refonte de la homepage.</span><b>Voir le projet</b></em></button></li>
+            <li><button type="button" data-open="liens"><strong>Vente de liens</strong><span>Auto-entreprise SEO</span><time>2025</time><em><span>Des liens sponsorisés vendus à des agences et des <span class="nw">e-commerçants</span>, gérés de A à Z en solo.</span><b>Voir le projet</b></em></button></li>
+            <li><button type="button" data-open="manetie"><strong>Manetie</strong><span>Alternance en communication</span><time>2021-2022</time><em><span>Réseaux sociaux, flyers et campagnes digitales pour un groupe immobilier.</span><b>Voir le projet</b></em></button></li>
+            <li><button type="button" data-open="loopgame"><strong>LoopGame</strong><span>Jeu de société en anglais</span><time>2021</time><em><span>Un jeu pour découvrir les algorithmes, créé en équipe et en une semaine.</span><b>Voir le projet</b></em></button></li>
+            <li><button type="button" data-open="portfolio"><strong>Portfolio</strong><span>Site personnel, codé à la main</span><time>Depuis 2021</time><em><span>Maquette, design et code faits main, refondu fin 2025.</span><b>Voir le projet</b></em></button></li>
+            <li><button type="button" data-open="saxsoldier"><strong>SaxSoldier</strong><span>Jeu de portails en 2D</span><time>2021</time><em><span>Un soldat doit fuir grâce à des portails. Réalisé en binôme sur Unity.</span><b>Voir le projet</b></em></button></li>
           </ul>
-          <p class="draft">Textes provisoires</p>
         </div>
       </section>
 
       <section id="a-propos" tabindex="-1">
         <div class="pane">
           <h2>À propos</h2>
-          <p class="lead">Ici, ton parcours en trois phrases : d’où tu viens, ce que tu fais, ce que tu cherches.</p>
-          <p class="draft">Texte provisoire</p>
+          <p class="lead">Professionnel du SEO avec près de 4 ans d’expérience, j’aime relever les défis pour positionner un site internet sur les moteurs de recherche. Je cherche toujours les astuces pour être premier !</p>
+          <p>Mon parcours en marketing digital, avec un MBA Expert à MyDigitalSchool Lille, puis mon passage chez Mon Kit Solaire m’ont permis de travailler l’optimisation technique, les contenus, le netlinking et le suivi de la performance.</p>
+          <p class="now">Aujourd’hui, je suis en recherche d’un poste dans le SEO.</p>
+          <p class="likes">En dehors du SEO : <a href="#passions" data-screen="0">hardware</a>, <a href="#passions" data-screen="1">cinéma</a>, <a href="#passions" data-screen="2">musique</a>, <a href="#passions" data-screen="3">jeux vidéo</a>, <a href="#passions" data-screen="4">sport</a> et <a href="#passions" data-screen="5">automobile</a>.</p>
         </div>
       </section>
 
       <section id="competences" tabindex="-1">
         <div class="pane">
           <h2>Compétences</h2>
-          <p class="lead">Cinq étages dans la tour, cinq domaines à remplir.</p>
-          <ul class="floors">
-            <li>Domaine cinq</li>
-            <li>Domaine quatre</li>
-            <li>Domaine trois</li>
-            <li>Domaine deux</li>
-            <li>Domaine un</li>
+          <dl class="floors">
+            <div><dt>SEO</dt><dd>SEO technique, SEO on-page, SEO off-page, SEO éditorial, SEO <span class="nw">e-commerce</span>, Fiches produits, Audit SEO, Crawls, Redirections, Recherche de mots-clés, Briefs SEO, Stratégie netlinking</dd></div>
+            <div><dt>Analytics et reporting</dt><dd>Google Analytics, Google Search Console, Looker Studio, Suivi des KPIs, Reporting SEO, Analyse de données</dd></div>
+            <div><dt>Outils SEO</dt><dd>SEMrush, Ubersuggest, SEObserver, Screaming Frog, Ahrefs, Majestic, Linkuma, Link Finder, Ereferer</dd></div>
+            <div><dt>CMS et développement web</dt><dd>WordPress, PrestaShop, HTML, CSS, Python, SQL, Responsive design, Intégration web</dd></div>
+            <div><dt>Conversion et automatisation</dt><dd>Doofinder, OptinMonster, ChatGPT, Claude AI, Automatisation de process</dd></div>
+            <div><dt>Management</dt><dd>Gestion de projet, Management, Coordination, Transmission de compétences</dd></div>
+            <div><dt>Soft skills</dt><dd>Rigueur, Curiosité, Apprentissage rapide, Esprit d’équipe, Proactivité, Anglais (TOEIC 855)</dd></div>
+          </dl>
+          <svg id="wires" aria-hidden="true"></svg>
+        </div>
+      </section>
+
+      <section id="passions" tabindex="-1">
+        <div class="pane">
+          <h2>Passions</h2>
+          <ul class="projects">
+            <li><button type="button" data-open="hardware"><strong>Hardware</strong><span>PC assemblés depuis 2015</span></button></li>
+            <li><button type="button" data-open="cinema"><strong>Cinéma</strong><span>Tron : L’Héritage avant tout</span></button></li>
+            <li><button type="button" data-open="musique"><strong>Musique</strong><span>6 289 artistes écoutés</span></button></li>
+            <li><button type="button" data-open="jeux"><strong>Jeux vidéo</strong><span>Plus de 6 000 heures sur WoW</span></button></li>
+            <li><button type="button" data-open="sport"><strong>Sport</strong><span>Abonné au Racing Club de Lens</span></button></li>
+            <li><button type="button" data-open="auto"><strong>Automobile</strong><span>Honda Civic EK4 de 1996</span></button></li>
           </ul>
-          <p class="draft">Textes provisoires</p>
         </div>
       </section>
 
       <section id="contact" tabindex="-1">
         <div class="pane">
           <h2>Contact</h2>
-          <p class="lead">Le portail est ouvert. Ton adresse et tes liens prendront place ici.</p>
-          <p class="draft">Texte provisoire</p>
+          <p class="lead">Le portail est ouvert.</p>
+          <ul class="ways">
+            <li><a href="mailto:martin.houziaux6@laposte.net">martin.houziaux6@laposte.net</a></li>
+            <li><a href="https://www.linkedin.com/in/martin-houziaux-360bab1bb/" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://martinhouziaux.com/Martin_Houziaux_CV.pdf" target="_blank" rel="noopener">Mon CV en PDF</a></li>
+          </ul>
           <button id="replay" class="go" type="button">Revoir l’intro</button>
         </div>
       </section>
     </main>
+
+    <dialog id="fiche-kit-solaire" aria-labelledby="titre-kit-solaire">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-kit-solaire">Mon Kit Solaire</h2>
+        <p class="when">Alternance puis CDI en SEO. Alternance 2022-2024, CDI 2024-2026.</p>
+        <p>Mon Kit Solaire est une entreprise spécialisée dans les solutions photovoltaïques en kit, conçues pour rendre l’autoconsommation simple et accessible à tous.</p>
+        <p>En tant que chargé de SEO, je suis intervenu sur l’optimisation de la visibilité du site, la stratégie de contenu et le renforcement de l’autorité du domaine.</p>
+        <p>Mon rôle consistait à piloter l’ensemble de la stratégie SEO : analyse, recommandations, optimisation technique, netlinking et pilotage de projets structurants, dont la refonte de la homepage et l’amélioration de l’expérience utilisateur.</p>
+        <p>Cette expérience m’a appris à prioriser, à travailler de manière autonome et à orienter mes décisions par la donnée.</p>
+        <div class="shots">
+          <img src="/src/images/kit-solaire-1.webp" width="1100" height="644" alt="Page d’accueil de Mon Kit Solaire" loading="lazy" />
+          <img src="/src/images/kit-solaire-2.webp" width="1100" height="671" alt="Configurateur de kit solaire" loading="lazy" />
+          <img src="/src/images/kit-solaire-3.webp" width="1100" height="539" alt="Accueil du blog de Mon Kit Solaire" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-liens" aria-labelledby="titre-liens">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-liens">Vente de liens</h2>
+        <p class="when">Auto-entreprise SEO. 2025, activité en pause.</p>
+        <p>J’ai monté un petit business de vente de backlinks basé sur un site web aux métriques correctes. Je proposais des liens sponsorisés à des agences et des e-commerçants qui voulaient améliorer leur référencement sur Google.</p>
+        <p>En tant que gérant solo, je m’occupais de tout : gestion du site, négociation des tarifs et suivi des publications de liens.</p>
+        <p>J’y ai appris ce qui fait la valeur d’un bon backlink, à prospecter, à négocier et à gérer un petit business de A à Z en autonomie complète.</p>
+        <div class="shots">
+          <img src="/src/images/liens-1.webp" width="1100" height="746" alt="Page d’accueil du site support" loading="lazy" />
+          <img src="/src/images/liens-2.webp" width="1100" height="659" alt="Blog du site support" loading="lazy" />
+          <img src="/src/images/liens-3.webp" width="979" height="723" alt="Un article du blog" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-manetie" aria-labelledby="titre-manetie">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-manetie">Manetie</h2>
+        <p class="when">Alternance en communication. 2021-2022.</p>
+        <p>Manetie est un groupe immobilier qui dispose de plus de 10 ans d’expérience. Il souhaitait développer sa présence sur les réseaux sociaux et s’ouvrir au digital : j’ai été recruté pour être leur Community Manager.</p>
+        <p>Mes missions étaient d’animer les réseaux sociaux, de chercher de nouveaux canaux de communication et d’acquisition, et de développer l’image digitale de l’entreprise.</p>
+        <p>J’ai créé des publications, des séries Instagram, des flyers et diverses campagnes de communication digitale.</p>
+        <div class="shots">
+          <img src="/src/images/manetie-1.webp" width="940" height="788" alt="Publication sur des biens vendus" loading="lazy" />
+          <img src="/src/images/manetie-2.webp" width="900" height="900" alt="Série Instagram sur l’emménagement" loading="lazy" />
+          <img src="/src/images/manetie-3.webp" width="634" height="900" alt="Flyer de l’agence" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-loopgame" aria-labelledby="titre-loopgame">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-loopgame">LoopGame</h2>
+        <p class="when">Jeu de société en anglais. 2021.</p>
+        <p>Le LoopGame est un jeu de société qui fait découvrir le monde du digital et de l’informatique, comme les bases de données ou notre thème : les algorithmes.</p>
+        <p>Le projet s’est réalisé en équipe, en une semaine et entièrement en anglais.</p>
+        <p>Nous sommes partis du jeu de l’oie : la couleur des cases donne le niveau de difficulté des questions, et des cases pièges comme la Prison ou Kevin Mitnick font perdre de l’argent.</p>
+        <div class="shots">
+          <img src="/src/images/loopgame-1.webp" width="1100" height="619" alt="Logo du LoopGame" loading="lazy" />
+          <img src="/src/images/loopgame-2.webp" width="1100" height="619" alt="Cartes et cases du jeu" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-portfolio" aria-labelledby="titre-portfolio">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-portfolio">Portfolio</h2>
+        <p class="when">Site personnel, codé à la main. Depuis 2021.</p>
+        <p>D’abord projet scolaire, il est devenu un projet personnel que je fais évoluer depuis 2021.</p>
+        <p>Souhaitant exprimer mes compétences acquises en DUT Informatique, je l’ai créé en full code du début à la fin : maquette, choix des couleurs, cartes de compétences et animations.</p>
+        <p>Fin 2025, j’ai refondu l’ensemble : nouvelles cartes de compétences, pages dédiées à mes centres d’intérêt et galeries d’images en plein écran.</p>
+        <div class="shots">
+          <img src="/src/images/portfolio-1.webp" width="1100" height="619" alt="Accueil du portfolio" loading="lazy" />
+          <img src="/src/images/portfolio-2.webp" width="1100" height="619" alt="Cartes de compétences" loading="lazy" />
+          <img src="/src/images/portfolio-3.webp" width="1100" height="619" alt="Centres d’intérêt" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-saxsoldier" aria-labelledby="titre-saxsoldier">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-saxsoldier">SaxSoldier</h2>
+        <p class="when">Jeu de portails en 2D. 2021.</p>
+        <p>SaxSoldier est un jeu en 2D réalisé en binôme, qui mêle portails, saxophone et escape game. Un soldat doit fuir en utilisant ces fameux portails.</p>
+        <p>Sans aucune connaissance en création de jeu au départ, nous avons d’abord appris Unity et imaginé l’histoire.</p>
+        <p>Nous y avons inclus des portails, des échelles, la tenue en main des blocs et un système de mort et de réapparition, avec les contraintes de la physique et des collisions.</p>
+        <div class="shots">
+          <img src="/src/images/saxsoldier-1.webp" width="1100" height="619" alt="Menu de SaxSoldier" loading="lazy" />
+          <img src="/src/images/saxsoldier-2.webp" width="1100" height="618" alt="Premier niveau" loading="lazy" />
+          <img src="/src/images/saxsoldier-3.webp" width="1100" height="621" alt="Deuxième niveau" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-hardware" aria-labelledby="titre-hardware">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-hardware">Hardware</h2>
+        <p>Depuis maintenant 10 ans, j’assemble des PC, que ce soit pour mes configurations personnelles ou pour aider mes amis à monter leur machine de rêve.</p>
+        <p>Ma configuration évolue fréquemment. Grand fan d’overclocking, j’adore pousser les composants dans leurs retranchements pour gratter quelques MHz supplémentaires. Même si c’est devenu moins intéressant qu’avant, le plaisir de tester et de faire des benchmarks reste intact !</p>
+        <h3>Mon setup actuel</h3>
+        <dl class="facts">
+          <div><dt>Boîtier</dt><dd>Corsair 465X blanc</dd></div>
+          <div><dt>Carte mère</dt><dd>MSI MAG B650 Tomahawk WiFi</dd></div>
+          <div><dt>Carte graphique</dt><dd>AMD Radeon RX 6900 XT Sapphire</dd></div>
+          <div><dt>Mémoire</dt><dd>32 Go DDR5 à 6000 MHz</dd></div>
+          <div><dt>Stockage</dt><dd>4 To Crucial M.2 et 1 To HDD</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/hardware-1.webp" width="1100" height="826" alt="Bureau avec trois écrans et une tour noire" loading="lazy" />
+          <img src="/src/images/hardware-2.webp" width="1100" height="826" alt="Un PC en cours de montage sur une table" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-cinema" aria-labelledby="titre-cinema">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-cinema">Cinéma</h2>
+        <p>Grand amateur de cinéma, je m’intéresse à tous les genres, avec un faible pour les grandes sagas épiques et les univers de science-fiction.</p>
+        <div class="star">
+          <h3>Tron : L’Héritage</h3>
+          <p>Mon film préféré absolu. L’esthétique visuelle, la bande-son de Daft Punk, l’univers numérique : un chef-d’œuvre de science-fiction, et l’inspiration de ce site.</p>
+          <button class="go" type="button" data-replay>Revoir l’intro</button>
+        </div>
+        <h3>La Planète au Trésor</h3>
+        <p>Un Disney injustement méconnu qui mélange pirates, espace et aventure. Une pépite d’animation qui m’a marqué.</p>
+        <h3>Mes univers préférés</h3>
+        <p>Le Seigneur des Anneaux, en version longue minimum, Le Hobbit, Star Wars et Indiana Jones.</p>
+        <h3>Marathonien Star Wars</h3>
+        <p>Tous les films d’affilée au cinéma, diplôme de marathon Kinépolis à l’appui : une expérience inoubliable.</p>
+        <div class="shots">
+          <img src="/src/images/cinema-1.webp" width="1100" height="618" alt="Diplôme encadré de marathonien Star Wars" loading="lazy" />
+          <img src="/src/images/cinema-2.webp" width="1050" height="592" alt="Programme d’un marathon du Seigneur des Anneaux sur l’écran d’un cinéma" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-musique" aria-labelledby="titre-musique">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-musique">Musique</h2>
+        <p>J’écoute littéralement de tout ! La musique fait partie intégrante de mon quotidien, que ce soit pour me concentrer, me détendre ou me motiver.</p>
+        <h3>Sur Spotify depuis 2021</h3>
+        <dl class="facts">
+          <div><dt>Écoutes</dt><dd>93 695</dd></div>
+          <div><dt>Heures d’écoute</dt><dd>5 139</dd></div>
+          <div><dt>Titres différents</dt><dd>13 067</dd></div>
+          <div><dt>Artistes différents</dt><dd>6 289</dd></div>
+          <div><dt>Albums différents</dt><dd>7 736</dd></div>
+        </dl>
+        <h3>En concert</h3>
+        <dl class="facts">
+          <div><dt>Metallica</dt><dd>Stade de France, 2016</dd></div>
+          <div><dt>Avenged Sevenfold</dt><dd>Zénith de Lille, 2017</dd></div>
+          <div><dt>Main Square Festival</dt><dd>Arras, 2025</dd></div>
+          <div><dt>Empire of the Sun</dt><dd>Bruxelles, 2025</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/musique-1.webp" width="1100" height="498" alt="Mes artistes les plus écoutés" loading="lazy" />
+          <img src="/src/images/musique-2.webp" width="1100" height="742" alt="Mes titres les plus écoutés" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-jeux" aria-labelledby="titre-jeux">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-jeux">Jeux vidéo</h2>
+        <p>Joueur PC depuis de nombreuses années, après avoir commencé sur console. Les jeux vidéo combinent stratégie, compétition et immersion dans des univers fascinants.</p>
+        <h3>World of Warcraft, mon jeu culte</h3>
+        <p>12 ans de jeu et plus de 6 000 heures passées dans Azeroth. J’ai été membre de plusieurs guildes de haut niveau, spécialisé en PvE, avec des classements serveur obtenus.</p>
+        <h3>Battlefield</h3>
+        <dl class="facts">
+          <div><dt>Battlefield V</dt><dd>Ratio K/D de 2,35 et 54,1 % de victoires</dd></div>
+          <div><dt>Battlefield 6</dt><dd>Ratio K/D de 2,7 et 49,4 % de victoires</dd></div>
+        </dl>
+        <h3>Mes autres favoris</h3>
+        <dl class="facts">
+          <div><dt>Football Manager</dt><dd>2 700 heures de jeu</dd></div>
+          <div><dt>War Thunder</dt><dd>1 324 heures de jeu</dd></div>
+          <div><dt>Borderlands</dt><dd>L’humour déjanté et le gameplay de la saga</dd></div>
+          <div><dt>Skyrim</dt><dd>J’y retourne encore régulièrement</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/jeux-1.webp" width="1100" height="480" alt="Mes statistiques sur Battlefield V" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-sport" aria-labelledby="titre-sport">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-sport">Sport</h2>
+        <h3>Racing Club de Lens</h3>
+        <p>Abonné au club depuis la saison 2020-2021, supporter fidèle des Sang et Or !</p>
+        <h3>Bayern Munich</h3>
+        <p>Fan du Rekordmeister, j’ai eu la chance d’assister à un match à l’Allianz Arena.</p>
+        <h3>Boxe</h3>
+        <p>Amateur de noble art et des grands combats, quand ce n’est pas à 7 h du matin !</p>
+        <h3>Course à pied</h3>
+        <p>Débutant, avec déjà deux courses à mon actif.</p>
+        <dl class="facts">
+          <div><dt>Route du Louvre 2025</dt><dd>10 km en 1 h 10</dd></div>
+          <div><dt>Racing Cross de Lens</dt><dd>6,2 km en 42 min 12 s</dd></div>
+          <div><dt>Record sur 5 km</dt><dd>29 min 54 s</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/sport-1.webp" width="1080" height="608" alt="Le stade Bollaert un jour de match" loading="lazy" />
+          <img src="/src/images/sport-2.webp" width="1100" height="618" alt="L’Allianz Arena de Munich" loading="lazy" />
+          <img src="/src/images/sport-3.webp" width="1100" height="736" alt="Médaille du Racing Cross de Lens" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
+    <dialog id="fiche-auto" aria-labelledby="titre-auto">
+      <article>
+        <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
+        <h2 id="titre-auto">Automobile</h2>
+        <p>Je suis fasciné par les évolutions technologiques du secteur, de la mécanique traditionnelle aux véhicules électriques. Chaque voiture raconte une histoire.</p>
+        <h3>Ma Honda Civic EK4 VTi Ferio</h3>
+        <dl class="facts">
+          <div><dt>Année</dt><dd>1996</dd></div>
+          <div><dt>Kilométrage</dt><dd>208 000 km</dd></div>
+          <div><dt>Moteur</dt><dd>B16A2 VTEC</dd></div>
+          <div><dt>Puissance</dt><dd>160 ch</dd></div>
+        </dl>
+        <h3>Mes marques favorites</h3>
+        <dl class="facts">
+          <div><dt>Mercedes-Benz</dt><dd>Surtout les AMG : C63 W204, E63 et E55 W211, C43, sans oublier la E500 W124</dd></div>
+          <div><dt>Honda</dt><dd>Les Civic des années 90 : EK4, EG6, EG9</dd></div>
+        </dl>
+        <div class="shots">
+          <img src="/src/images/auto-1.webp" width="1100" height="618" alt="Ma Honda Civic grise, de face" loading="lazy" />
+          <img src="/src/images/auto-2.webp" width="1100" height="618" alt="Ma Honda Civic grise, de dos" loading="lazy" />
+        </div>
+      </article>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
