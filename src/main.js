@@ -6,6 +6,7 @@ import { createIntro, INTRO_END } from './intro.js';
 import { createGrid } from './grid.js';
 import { createPost } from './post.js';
 import { createDerez, FORM } from './derez.js';
+import { createDuel } from './duel.js';
 import { clamp01, track } from './curves.js';
 
 const root = document.documentElement;
@@ -182,6 +183,7 @@ function start() {
     grid.resize(w, h);
     derez.resize(w, h);
     intro?.resize(w / h);
+    duel?.resize(w, h);
   }
 
   function playIntro() {
@@ -293,6 +295,71 @@ function start() {
     grid.setClu(on ? 1 : 0);
   }
 
+  // Le mini-jeu caché. Le texte se brise, un éclair, et l'arène remplace la Grille ;
+  // on en revient de la même façon, là où on en était.
+  const arena = document.querySelector('#duel');
+  let duel = null;
+  let gate = null; // passage en cours : { to, t }
+  let flash = 0;
+  let back = 0; // défilement à retrouver au retour
+  function pass(to, y = scrollY) {
+    if (intro || gate || (duel?.open ?? false) === to) return;
+    if (flight) land();
+    gate = { to, t: calm.matches ? 1 : 0 };
+    if (!to) return;
+    back = y;
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    if (shown && !calm.matches) derez.leave(shown, 1, topNow);
+    shown = null;
+  }
+  function cross(dt) {
+    gate.t += dt / (gate.to ? 0.75 : 0.3);
+    flash = clamp01((gate.t - 0.6) / 0.4) ** 2;
+    if (gate.t < 1) return;
+    const { to } = gate;
+    gate = null;
+    flash = calm.matches ? 0 : 1;
+    root.dataset.phase = to ? 'duel' : 'site';
+    post.over.enabled = !to;
+    arena.hidden = !to;
+    derez.clear();
+    sections.forEach((s) => derez.show(s, false));
+    if (!to) {
+      duel.close();
+      scrollTo({ top: back, behavior: 'instant' });
+      return;
+    }
+    if (!duel) {
+      duel = createDuel(arena, calm, () => pass(false));
+      duel.resize(innerWidth, innerHeight);
+      arena.querySelector('.quit').addEventListener('click', () => pass(false));
+      arena.querySelector('.again').addEventListener('click', duel.begin);
+      arena.addEventListener('pointerdown', duel.touch);
+      post.use(duel.scene, duel.camera);
+      duel.enter();
+      duel.update(0, time);
+      duel.warm();
+      post.composer.render(0);
+    } else duel.enter();
+    document.activeElement?.blur();
+  }
+
+  // Quatre lettres au clavier, ou cinq touches sur le nom.
+  let typed = '';
+  let taps = [];
+  addEventListener('keydown', (e) => {
+    if (duel?.open) return duel.key(e);
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length > 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-4);
+    if (typed === 'tron') pass(true);
+  });
+  document.querySelector('#mark').addEventListener('click', () => {
+    taps = [...taps, { at: performance.now(), y: scrollY }].slice(-5);
+    if (taps.length < 5 || taps[4].at - taps[0].at > 2500) return;
+    pass(true, taps[0].y); // le premier toucher a lancé un vol vers l'accueil
+    taps = [];
+  });
+
   function frame(dt) {
     if (wave.value < 9) {
       wave.value += dt * (0.6 + wave.value * 2.6);
@@ -304,6 +371,8 @@ function start() {
     pointer.y += (pointer.ty - pointer.y) * k;
     post.final.uTime.value = time;
 
+    if (gate) cross(dt);
+    else flash *= Math.exp(-dt * 5);
     if (intro) {
       introTime += dt;
       if (introTime >= INTRO_END) endIntro();
@@ -313,20 +382,26 @@ function start() {
       post.use(intro.scene, intro.camera);
       post.final.uFlash.value = intro.flash(introTime);
       post.final.uWarp.value = intro.flash(introTime) + clamp01((introTime - 12.6) / 2);
+    } else if (duel?.open) {
+      duel.update(dt, time);
+      post.use(duel.scene, duel.camera);
+      post.final.uFlash.value = flash;
+      post.final.uWarp.value = flash;
     } else {
       arrive = Math.min(1, arrive + dt / 2.6);
       if (calm.matches) progress = rests.reduce((a, b) => (Math.abs(b - scrollTarget()) < Math.abs(a - scrollTarget()) ? b : a));
       else travel(dt);
       grid.update(progress, speed, calm.matches ? 8 : time, dt, calm.matches ? { x: 0, y: 0 } : pointer, arrive);
       drawRide();
-      showText(dt);
+      if (gate) derez.update(dt, null, topNow, false);
+      else showText(dt);
       tour();
       build(dt);
       drawWires();
       cycle(dt);
       post.use(grid.scene, grid.camera);
-      post.final.uFlash.value = Math.pow(1 - clamp01(arrive * 2.4), 2);
-      post.final.uWarp.value = 1 - arrive;
+      post.final.uFlash.value = Math.max(flash, Math.pow(1 - clamp01(arrive * 2.4), 2));
+      post.final.uWarp.value = Math.max(flash, 1 - arrive);
     }
     post.composer.render(dt);
   }
@@ -460,6 +535,8 @@ function start() {
         if (y !== undefined) scrollTo({ top: y, behavior: 'instant' });
         for (let i = 0; i < n; i++) frame(dt);
       },
+      // Le mini-jeu : `duel()` l'ouvre, puis tick() le fait avancer.
+      duel: () => pass(true),
       between(p) {
         progress = p;
         grid.update(p, 0, 6, 0, pointer, 1);

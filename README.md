@@ -23,6 +23,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | `src/glyphs.js` | Le lettrage du nom |
 | `src/bike.js` | La moto lumineuse : itinéraire, arrêts, traînée |
 | `src/derez.js` | La dérésolution : le texte se brise en cubes et se recompose |
+| `src/duel.js`, `src/match.js` | Le mini-jeu caché : l'arène, puis les règles et l'adversaire (`LEVELS`) |
 | `src/neon.js`, `src/blocks.js`, `src/post.js` | Néon, immeubles, halo et rendu final |
 
 ## Comportement
@@ -33,7 +34,4 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 - Avec les animations réduites ou sans WebGL, le contenu reste lisible sans intro.
 - Le bouton « Clu » échange le cyan et l'orange dans toute l'image (`src/post.js` pour la 3D, `.clu` dans `src/style.css` pour les textes).
 - Au défilement, chaque projet se présente dans son anneau ; `plan()` dans `src/main.js` règle les arrêts de la caméra.
-
-## Prochaine étape
-
-Nom du visiteur, mini-jeu caché.
+- Un duel de motos est caché : taper `tron` au clavier, ou toucher cinq fois le nom en haut de l'écran. La fiche « Jeux vidéo » donne l'indice. Trois manches gagnantes ; l'adversaire progresse à chaque point qu'on lui prend.
