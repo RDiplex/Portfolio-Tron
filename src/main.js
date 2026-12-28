@@ -490,16 +490,49 @@ try {
   noReplay();
 }
 
-// Fiches des projets.
-document.querySelectorAll('[data-open]').forEach((b) =>
-  b.addEventListener('click', () => {
-    const sheet = document.querySelector(`#fiche-${b.dataset.open}`);
+// Fiches des projets et des passions : le panneau se déplie, puis chaque élément
+// apparaît à son tour, y compris ceux qu'on découvre en descendant.
+document.querySelectorAll('dialog').forEach((sheet) => {
+  const pieces = sheet.querySelectorAll('article > :is(h2, h3, p), .facts > div, .star, .shots img');
+  pieces.forEach((p) => p.classList.add('piece'));
+  let opened = 0;
+  const watch = new IntersectionObserver(
+    (entries) => {
+      const wait = Math.max(0, 300 - (performance.now() - opened)); // le temps que le panneau arrive
+      entries
+        .filter((e) => e.isIntersecting)
+        .forEach((e, i) => {
+          e.target.style.setProperty('--d', `${Math.round(wait + i * 55)}ms`);
+          e.target.classList.add('seen');
+          watch.unobserve(e.target);
+        });
+    },
+    { root: sheet, rootMargin: '0px 0px -5% 0px' },
+  );
+  sheet.addEventListener('show', () => {
     sheet.showModal();
     sheet.scrollTop = 0;
-  }),
-);
-document.querySelectorAll('dialog').forEach((d) =>
-  d.addEventListener('click', (e) => (e.target === d || e.target.closest('.close')) && d.close()),
+    opened = performance.now();
+    pieces.forEach((p) => watch.observe(p));
+  });
+  sheet.addEventListener('close', () => {
+    watch.disconnect();
+    sheet.classList.remove('closing');
+    pieces.forEach((p) => p.classList.remove('seen'));
+  });
+  const fold = () => {
+    if (calm.matches) return sheet.close();
+    sheet.classList.add('closing');
+  };
+  sheet.addEventListener('animationend', (e) => e.animationName === 'fold' && sheet.close());
+  sheet.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    fold();
+  });
+  sheet.addEventListener('click', (e) => (e.target === sheet || e.target.closest('.close')) && fold());
+});
+document.querySelectorAll('[data-open]').forEach((b) =>
+  b.addEventListener('click', () => document.querySelector(`#fiche-${b.dataset.open}`).dispatchEvent(new Event('show'))),
 );
 
 // Sans 3D, la section au milieu de l'écran est repérée par le navigateur.
