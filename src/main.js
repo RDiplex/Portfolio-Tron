@@ -30,11 +30,13 @@ function markMenu(section) {
 
 function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // Hauteur de l'image : sur téléphone, elle ne dépend pas de la barre d'adresse, qui va et vient.
+  const tall = () => canvas.clientHeight || innerHeight;
   const small = Math.min(innerWidth, innerHeight) < 600;
   const post = createPost(renderer, { samples: small ? 0 : 2 });
   let ratio = Math.min(devicePixelRatio || 1, 1.5);
 
-  const grid = createGrid(innerWidth / innerHeight, (t) => renderer.initTexture(t));
+  const grid = createGrid(innerWidth / tall(), (t) => renderer.initTexture(t));
   const derez = createDerez(small);
   post.over.scene = derez.scene;
   post.over.camera = derez.camera;
@@ -103,6 +105,7 @@ function start() {
   // Le texte d'une section se brise en cubes dès qu'il commence à glisser hors de sa place,
   // et se compose quand on arrive.
   let here = null;
+  let spotted = null; // section en cours et avancée dedans, pour s'y retrouver si l'écran tourne
   let shown = null; // section dont le texte est là, ou en train de se composer
   const paneTop = (s, y) => Math.max(0, s.offsetTop - y) + Math.min(0, s.offsetTop + s.offsetHeight - s.firstElementChild.offsetHeight - y);
   const topNow = (s) => paneTop(s, flight && s === sections[flight.to] ? flight.y1 : scrollY);
@@ -130,6 +133,7 @@ function start() {
     derez.update(dt, shown, topNow, innerWidth <= 700 || innerWidth / innerHeight <= 0.9);
     board.classList.toggle('off', topNow(skills) !== 0 || Math.abs(progress - 3) > 0.12);
     const now = sections.findLast((s) => s.offsetTop <= scrollY + innerHeight / 2) ?? sections[0];
+    spotted = [now, (scrollY - now.offsetTop) / now.offsetHeight];
     if (now === here) return;
     here = now;
     markMenu(now);
@@ -175,7 +179,7 @@ function start() {
     marks = [menu[0].offsetLeft + 13, ...menu.map((a) => a.offsetLeft + a.offsetWidth / 2)];
     ridden = -1;
     const w = innerWidth;
-    const h = innerHeight;
+    const h = tall();
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     post.composer.setPixelRatio(ratio);
@@ -188,7 +192,7 @@ function start() {
 
   function playIntro() {
     intro?.dispose();
-    intro = createIntro(innerWidth / innerHeight);
+    intro = createIntro(innerWidth / tall());
     introTime = 0;
     arrive = 0;
     progress = 0;
@@ -216,7 +220,7 @@ function start() {
   let halts = []; // idem pour chaque projet
   let rests = [0]; // progressions où la caméra se pose
   function plan() {
-    const h = innerHeight;
+    const h = tall();
     const keys = [];
     const box = sections.map((s) => ({ top: s.offsetTop, end: s.offsetTop + s.offsetHeight - h }));
     homes = box.map(({ top, end }) => (top + end) / 2);
@@ -281,7 +285,7 @@ function start() {
     const r = clu.getBoundingClientRect();
     clu.setAttribute('aria-pressed', on);
     post.final.uCamp.value.set(on ? 0 : 1, on ? 1 : 0);
-    post.final.uFrom.value.set((r.left + 13) / innerWidth, 1 - (r.top + r.height / 2) / innerHeight, innerWidth / innerHeight);
+    post.final.uFrom.value.set((r.left + 13) / innerWidth, 1 - (r.top + r.height / 2) / tall(), innerWidth / tall());
     wave.value = calm.matches ? 9 : 0;
     turn();
   });
@@ -289,7 +293,7 @@ function start() {
   let turned = false;
   function turn() {
     const on = clu.getAttribute('aria-pressed') === 'true';
-    if (on === turned || wave.value < innerWidth / innerHeight / 2) return;
+    if (on === turned || wave.value < innerWidth / tall() / 2) return;
     turned = on;
     root.classList.toggle('clu', on);
     grid.setClu(on ? 1 : 0);
@@ -331,7 +335,7 @@ function start() {
     }
     if (!duel) {
       duel = createDuel(arena, calm, () => pass(false));
-      duel.resize(innerWidth, innerHeight);
+      duel.resize(innerWidth, tall());
       arena.querySelector('.quit').addEventListener('click', () => pass(false));
       arena.querySelector('.again').addEventListener('click', duel.begin);
       arena.addEventListener('pointerdown', duel.touch);
@@ -441,7 +445,19 @@ function start() {
   root.dataset.live = '';
   resize();
   warmUp();
-  addEventListener('resize', resize);
+  const measure = () => `${innerWidth} ${tall()}`;
+  let size = measure();
+  addEventListener('resize', () => {
+    const now = measure();
+    if (now === size) return;
+    size = now;
+    resize();
+    if (!spotted || intro) return;
+    const y = spotted[0].offsetTop + spotted[1] * spotted[0].offsetHeight;
+    if (duel?.open) back = y;
+    else scrollTo({ top: y, behavior: 'instant' });
+    if (!flight) [progress, speed] = [route(y), 0];
+  });
   document.fonts?.ready.then(resize);
   for (const type of ['wheel', 'touchstart']) addEventListener(type, () => flight && land(), { passive: true });
   document.querySelectorAll('a[href^="#"]').forEach((a) =>
@@ -456,7 +472,7 @@ function start() {
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     pointer.tx = (e.clientX / innerWidth) * 2 - 1;
-    pointer.ty = (e.clientY / innerHeight) * 2 - 1;
+    pointer.ty = (e.clientY / tall()) * 2 - 1;
   });
   skip.addEventListener('click', endIntro);
   addEventListener('keydown', (e) => {
@@ -492,7 +508,7 @@ function start() {
   function under(e) {
     if (intro || flight || !e.target.closest?.('main') || e.target.closest('a, button, h2')) return null;
     const kind = here?.id === 'passions' ? 'screen' : here?.id === 'projets' ? 'project' : null;
-    const i = kind ? grid.pick(kind, (e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2) : -1;
+    const i = kind ? grid.pick(kind, (e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / tall()) * 2) : -1;
     return i < 0 ? null : { kind, i };
   }
   addEventListener('pointermove', (e) => {

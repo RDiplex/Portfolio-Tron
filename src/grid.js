@@ -464,9 +464,9 @@ export function createGrid(aspect, onTexture) {
   function placeScreens(s, c, time) {
     const open = smooth(74, 26, c - WALL_Z);
     const fade = smooth(-840, -1000, c);
-    const cols = portrait ? 2 : 3;
+    const cols = 3;
     const rows = 6 / cols;
-    const k = portrait ? camera.aspect * 1.56 : Math.min(0.9, camera.aspect / 2.12);
+    const k = portrait ? camera.aspect * 1.04 : Math.min(0.9, camera.aspect / 2.12);
     s.screens.forEach(({ mesh, uniforms }, i) => {
       mesh.visible = fade > 0 && c > WALL_Z - 6;
       if (!mesh.visible) return;
@@ -480,7 +480,7 @@ export function createGrid(aspect, onTexture) {
         WALL_Z + Math.abs(x) * 7 * k + on * 7,
       );
       mesh.rotation.y = -x * 0.2 - side * open * 0.9;
-      mesh.scale.setScalar(k * (1 + on * 0.05));
+      mesh.scale.setScalar(k * (1 + on * (portrait ? 0.3 : 0.05)));
       mesh.renderOrder = on > 0.5 ? 4 : 3;
       uniforms.uOn.value = on;
       uniforms.uFade.value = fade;
