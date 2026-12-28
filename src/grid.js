@@ -3,7 +3,8 @@ import { createNeonName } from './neon.js';
 import { createBike } from './bike.js';
 import { createBlocks, seeded } from './blocks.js';
 import { lerp, smooth, track } from './curves.js';
-import atlas from './images/ecrans.webp';
+import screensAtlas from './images/ecrans.webp';
+import discsAtlas from './images/anneaux.webp';
 
 const CYAN = [0.22, 0.72, 0.9];
 const ORANGE = [1.0, 0.3, 0.05];
@@ -13,6 +14,7 @@ const ORANGE = [1.0, 0.3, 0.05];
 const FLOORS = 7;
 const WALL_Z = -1148; // les écrans des passions
 const PORTAL_Z = -1470;
+const RINGS = { first: -366, gap: 30, view: 36 }; // premier anneau, écart, distance de lecture
 const TOWER_X = -36; // la tour est à côté du chemin, la caméra la longe
 const PATH = {
   y: track([[0, 9], [1, 15], [1.3, 16.5], [2, 13], [3, 24], [4, 21], [5, 7]]),
@@ -246,6 +248,43 @@ function createBeam(z) {
   return { group, uniforms, rings };
 }
 
+// Aperçu d'un projet, au centre de son anneau.
+function createPicture(index, map) {
+  const uniforms = {
+    uMap: { value: map },
+    uCell: { value: new THREE.Vector2(index % 3, index < 3 ? 1 : 0) },
+    uShow: { value: 0 },
+  };
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      uniform vec2 uCell;
+      uniform float uShow;
+      varying vec2 vUv;
+      void main() {
+        vec2 uv = clamp(vUv, 0.0, 1.0);
+        vec3 img = texture2D(uMap, (clamp(uv, 0.004, 0.996) + uCell) / vec2(3.0, 2.0)).rgb;
+        float g = dot(img, vec3(0.3, 0.59, 0.11));
+        // L'image s'ouvre depuis le centre, d'abord en bleu puis en couleurs.
+        float r = length(uv - 0.5) * 2.0;
+        float open = 1.0 - smoothstep(uShow * 1.15 - 0.15, uShow * 1.15, r);
+        vec3 col = mix(vec3(0.10, 0.44, 0.58) * (g + 0.05), img * mix(0.72, 0.34, smoothstep(0.35, 0.95, g)), smoothstep(0.5, 1.0, uShow));
+        gl_FragColor = vec4(col, open);
+      }`,
+  });
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(6.15, 72), material);
+  mesh.renderOrder = 3;
+  mesh.visible = false;
+  return { mesh, uniforms };
+}
+
 // Écran géant : image en monochrome cyan, qui reprend ses couleurs quand il est choisi.
 const SCREEN = { w: 27, h: 16.875 };
 function createScreen(index, map) {
@@ -294,10 +333,13 @@ function createScreen(index, map) {
 
 // `onTexture` : prépare l'image sur la carte graphique dès qu'elle est chargée.
 export function createGrid(aspect, onTexture) {
-  const map = new THREE.TextureLoader().load(atlas, onTexture);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.generateMipmaps = false;
-  map.minFilter = THREE.LinearFilter;
+  const [map, projectMap] = [screensAtlas, discsAtlas].map((url) => {
+    const t = new THREE.TextureLoader().load(url, onTexture);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    return t;
+  });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, aspect, 0.5, 2600);
   const sky = createSky();
@@ -337,9 +379,11 @@ export function createGrid(aspect, onTexture) {
     const discs = Array.from({ length: 6 }, (_, k) => {
       const d = createDisc(13, CYAN);
       const home = { x: Math.sin(k * 1.05) * 2.2 + k * 1.5 - 2, y: 16 + k * 1.7 + Math.cos(k * 1.05) * 1.2 };
-      d.group.position.z = -366 - k * 20;
+      const picture = createPicture(k, projectMap);
+      d.group.position.z = RINGS.first - k * RINGS.gap;
+      d.group.add(picture.mesh);
       world.add(d.group);
-      return { ...d, home };
+      return { ...d, home, picture };
     });
     const screens = Array.from({ length: 6 }, (_, k) => {
       const s = createScreen(k, map);
@@ -431,7 +475,7 @@ export function createGrid(aspect, onTexture) {
     });
   }
 
-  const cur = { focus: 0, floor: -1, built: FLOORS, screen: 0 };
+  const cur = { focus: 0, floor: -1, built: FLOORS, screen: -1 };
   const edgeOf = (k) => {
     if (cur.floor >= 0) return k === cur.floor ? 1.9 : 0.42;
     if (k >= cur.built) return 0.2;
@@ -443,6 +487,7 @@ export function createGrid(aspect, onTexture) {
   const glow = [1, 0.5, 0.5, 0.5, 0.5, 0.5];
   const level = Array(FLOORS).fill(1.1);
   const lit = Array(6).fill(0);
+  const shown = Array(6).fill(0);
 
   return {
     scene,
@@ -452,11 +497,23 @@ export function createGrid(aspect, onTexture) {
     setFloor: (i) => (cur.floor = i), // -1 : tous les étages à égalité
     setBuilt: (n) => (cur.built = n), // étages déjà allumés, en partant du haut
     setScreen: (i) => (cur.screen = i),
-    // Écran sous le pointeur, ou -1.
-    pick(x, y) {
+    // Progression à laquelle le projet `k` se lit dans son anneau.
+    stopAt(k) {
+      const z = RINGS.first - k * RINGS.gap + RINGS.view;
+      let [a, b] = [1, 2];
+      for (let i = 0; i < 30; i++) {
+        const m = (a + b) / 2;
+        if (PATH.z(m) > z) a = m;
+        else b = m;
+      }
+      return a;
+    },
+    // Écran ou aperçu de projet sous le pointeur, ou -1.
+    pick(kind, x, y) {
+      const meshes = kind === 'screen' ? real.screens.map((s) => s.mesh) : real.discs.map((d) => d.picture.mesh);
       ray.setFromCamera(spot.set(x, y, 0), camera);
-      const hit = ray.intersectObjects(real.screens.map((s) => s.mesh))[0];
-      return hit ? real.screens.findIndex((s) => s.mesh === hit.object) : -1;
+      const hit = ray.intersectObjects(meshes.filter((m) => m.visible))[0];
+      return hit ? meshes.indexOf(hit.object) : -1;
     },
     // Point d'accroche d'un étage de la tour, en pixels.
     anchor(i) {
@@ -487,23 +544,33 @@ export function createGrid(aspect, onTexture) {
       glow.forEach((g, k) => (glow[k] = g + ((k === cur.focus ? 1.25 : 0.45) - g) * Math.min(1, dt * 6)));
       level.forEach((v, k) => (level[k] = v + (edgeOf(k) - v) * Math.min(1, dt * 6)));
       lit.forEach((v, k) => (lit[k] = v + ((k === cur.screen ? 1 : 0) - v) * Math.min(1, dt * 7)));
+      // L'aperçu s'ouvre à la bonne distance, puis s'efface avant le passage. Jamais en plein vol.
+      shown.forEach((v, k) => {
+        const away = camera.position.z - (RINGS.first - k * RINGS.gap);
+        const want = Math.abs(speed) > 0.9 ? 0 : smooth(52, 42, away) * smooth(19, 27, away);
+        shown[k] = v + (want - v) * Math.min(1, dt * 7);
+      });
       for (const s of [real, mirror]) {
         s.floors.forEach((f, k) => (f.material.uniforms.uEdge.value = level[k]));
         const c = camera.position.z;
         s.bike.update(p, speed, time, dt, arrive, portrait ? 0.42 : 1);
         s.discs.forEach((d, k) => {
           d.uniforms.uFade.value = smooth(-50, -170, c);
-          d.group.visible = c > -480 && c < -50;
+          d.group.visible = c > -530 && c < -50;
           d.uniforms.uTime.value = time;
-          // Chaque anneau se recentre sur la caméra quand elle le traverse.
-          const near = smooth(58, 12, c - d.group.position.z);
+          // Chaque anneau se recentre dans l'axe du regard à mesure que la caméra s'en approche.
+          const away = c - d.group.position.z;
+          const near = smooth(68, 38, away);
+          const axis = away / (c - look.z);
           const free = 1 - near;
-          d.uniforms.uGlow.value = glow[k] * (1 - 0.55 * near);
+          d.uniforms.uGlow.value = glow[k] * (1 - 0.3 * near - 0.4 * smooth(30, 6, away));
           d.group.rotation.y = Math.sin(time * 0.35 + k * 1.9) * 0.3 * free;
           d.group.rotation.x = Math.sin(time * 0.27 + k) * 0.08 * free;
-          d.group.position.x = lerp(d.home.x, camera.position.x, near);
-          d.group.position.y = lerp(d.home.y + Math.sin(time * 0.6 + k * 2.1) * 0.6, camera.position.y, near);
-          d.group.scale.setScalar(0.92 + glow[k] * 0.1);
+          d.group.position.x = lerp(d.home.x, lerp(camera.position.x, look.x, axis), near);
+          d.group.position.y = lerp(d.home.y + Math.sin(time * 0.6 + k * 2.1) * 0.6, lerp(camera.position.y, look.y, axis), near);
+          d.group.scale.setScalar((0.92 + glow[k] * 0.1) * (portrait ? 1 - 0.36 * near : 1));
+          d.picture.mesh.visible = shown[k] > 0.01;
+          d.picture.uniforms.uShow.value = shown[k];
         });
         s.spiral.material.uniforms.uTime.value = time;
         s.spiral.material.uniforms.uFade.value = smooth(-180, -400, c);

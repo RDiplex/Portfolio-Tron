@@ -5,7 +5,7 @@ import { toSVG } from './glyphs.js';
 import { createIntro, INTRO_END } from './intro.js';
 import { createGrid } from './grid.js';
 import { createPost } from './post.js';
-import { clamp01 } from './curves.js';
+import { clamp01, track } from './curves.js';
 
 const root = document.documentElement;
 const canvas = document.querySelector('#scene');
@@ -57,19 +57,34 @@ function start() {
     ride.style.setProperty('--way', way);
   }
 
+  // Projets : au défilement, chacun se présente à son tour dans son anneau.
+  const projects = [...document.querySelectorAll('#projets li')];
+  let step = null;
+  function tour() {
+    let k = -1;
+    while (k + 1 < halts.length && scrollY > halts[k + 1] - innerHeight * 0.25) k++;
+    if (k === step) return;
+    step = k;
+    projects.forEach((li, i) => li.classList.toggle('current', i === k));
+    document.querySelector('#projets').classList.toggle('touring', k >= 0);
+    grid.setFocus(Math.max(0, k));
+  }
+
   // Un trait relie chaque domaine de compétences à son étage de la tour.
   const floors = [...document.querySelectorAll('.floors > div')];
+  const skills = document.querySelector('#competences');
   const board = document.querySelector('#wires');
   board.innerHTML = floors.map(() => `<g><path pathLength="1" /><circle r="4" /></g>`).join('');
   const wires = [...board.children];
   function drawWires() {
-    if (Math.abs(progress - 3) > 0.6 || !board.getClientRects().length) return;
+    if (Math.abs(progress - 3) > 0.3 || !board.getClientRects().length) return;
     const ends = floors.map((row, i) => {
       const r = row.firstElementChild.getBoundingClientRect();
       return { x0: r.right + 14, y0: r.top + r.height / 2, to: grid.anchor(i) };
     });
     const edge = floors[0].getBoundingClientRect().right;
     const room = Math.min(...ends.map((e) => e.to[0])) - edge;
+    board.classList.toggle('tight', room < 30); // fenêtre trop étroite : pas de place pour les traits
     // Les coudes se décalent d'une ligne à l'autre pour que les traits ne se croisent pas.
     wires.forEach((w, i) => {
       const { x0, y0, to } = ends[i];
@@ -85,24 +100,23 @@ function start() {
   function showText() {
     const h = innerHeight;
     for (const s of sections) {
-      const from = s.offsetTop - h * 0.22;
-      const to = s.offsetTop + s.offsetHeight - h * 0.78;
-      s.classList.toggle('on', scrollY >= from && scrollY <= to);
+      const out = Math.max(s.offsetTop - scrollY, scrollY - (s.offsetTop + s.offsetHeight - h));
+      s.classList.toggle('on', out <= h * 0.14);
+      if (s === skills) board.classList.toggle('off', out > 0 || Math.abs(progress - 3) > 0.12);
     }
-    const now = sections[Math.round(progress)];
+    const now = sections.findLast((s) => s.offsetTop <= scrollY + h / 2) ?? sections[0];
     if (now === here) return;
     here = now;
     markMenu(now);
   }
 
   // Les domaines apparaissent un par un au défilement, tous présents au centre de la section.
-  const skills = document.querySelector('#competences');
   let built = 0;
   let since = 0;
   function build(dt) {
     since += dt;
     const f = (scrollY + innerHeight / 2 - skills.offsetTop) / skills.offsetHeight;
-    const want = calm.matches ? floors.length : Math.round(clamp01((f - 0.15) / 0.31) * floors.length);
+    const want = calm.matches ? floors.length : Math.round(clamp01((f - 0.18) / 0.27) * floors.length);
     if (want === built || (since < 0.07 && !calm.matches)) return;
     since = 0;
     built += Math.sign(want - built) * (calm.matches ? floors.length : 1);
@@ -113,7 +127,7 @@ function start() {
 
   // Écrans des passions : ils s'allument à tour de rôle tant que personne n'y touche.
   const passions = [...document.querySelectorAll('#passions li')];
-  let screen = -1;
+  let screen = -1; // -1 : aucun écran allumé
   let rest = 0;
   function showScreen(i, held = false) {
     rest = held ? -9 : 0;
@@ -123,13 +137,16 @@ function start() {
     passions.forEach((li, k) => li.classList.toggle('lit', k === i));
   }
   function cycle(dt) {
-    if (Math.abs(progress - 4) > 0.3 || calm.matches) return;
+    if (flight) return;
+    // Tout est bleuté quand on arrive, et le redevient quand on s'en va.
+    if (Math.abs(progress - 4) > 0.3) return showScreen(-1);
+    if (calm.matches || Math.abs(speed) > 0.05) return;
     rest += dt;
     if (rest > 3) showScreen((screen + 1) % passions.length);
   }
-  showScreen(1);
 
   function resize() {
+    plan();
     marks = [menu[0].offsetLeft + 13, ...menu.map((a) => a.offsetLeft + a.offsetWidth / 2)];
     shown = -1;
     const w = innerWidth;
@@ -160,26 +177,41 @@ function start() {
     root.dataset.phase = 'site';
   }
 
-  const centerOf = (s) => s.offsetTop + s.offsetHeight / 2;
-
-  function scrollTarget() {
-    const mid = scrollY + innerHeight / 2;
-    const centers = sections.map(centerOf);
-    if (mid <= centers[0]) return 0;
-    for (let i = 0; i < centers.length - 1; i++) {
-      if (mid < centers[i + 1]) {
-        // Ralentit à l'approche d'une section, sans palier ni cassure.
-        const f = (mid - centers[i]) / (centers[i + 1] - centers[i]);
-        return i + f - (0.6 * Math.sin(f * Math.PI * 2)) / (Math.PI * 2);
-      }
-    }
-    return centers.length - 1;
+  // Correspondance entre le défilement (en pixels) et le trajet : une courbe continue,
+  // qui ralentit devant chaque section et devant chaque projet.
+  let route = () => 0;
+  let homes = []; // position de défilement de chaque section
+  let halts = []; // idem pour chaque projet
+  let rests = [0]; // progressions où la caméra se pose
+  function plan() {
+    const h = innerHeight;
+    const keys = [];
+    const box = sections.map((s) => ({ top: s.offsetTop, end: s.offsetTop + s.offsetHeight - h }));
+    homes = box.map(({ top, end }) => (top + end) / 2);
+    homes[0] = 0;
+    homes[1] = box[1].top + h * 0.1;
+    halts = projects.map((_, k) => box[1].top + h * (0.25 + 0.5 * (k + 1)));
+    const steps = projects.map((_, k) => grid.stopAt(k));
+    rests = [0, 1, ...steps, 2, 3, 4, 5];
+    keys.push([0, 0], [homes[1] - h * 0.15, 0.985], [homes[1], 1], [homes[1] + h * 0.12, 1.008]);
+    steps.forEach((p, k) => {
+      const slow = (steps[1] - steps[0]) * 0.07;
+      keys.push([halts[k] - h * 0.12, p - slow], [halts[k] + h * 0.12, p + slow]);
+    });
+    const pass = (i) => keys.push([homes[i] - h * 0.22, i - 0.05], [homes[i], i], [homes[i] + h * 0.22, i + 0.05]);
+    pass(2);
+    // Devant la tour, la caméra reste presque immobile tant que le texte est là.
+    keys.push([box[3].top - h * 0.1, 2.93], [homes[3], 3], [box[3].end, 3.012]);
+    pass(4);
+    keys.push([Math.max(homes[5], homes[4] + h), 5]);
+    route = track(keys);
   }
+  const scrollTarget = () => route(scrollY);
 
   // Un clic dans le menu : un seul vol, direct, même vers la dernière section.
   function flyTo(section) {
     const index = sections.indexOf(section);
-    const top = centerOf(section) - innerHeight / 2;
+    const top = homes[index];
     if (calm.matches) return scrollTo(0, top);
     const gap = Math.abs(index - progress);
     if (gap < 0.01) return;
@@ -232,11 +264,12 @@ function start() {
       post.final.uWarp.value = intro.flash(introTime) + clamp01((introTime - 12.6) / 2);
     } else {
       arrive = Math.min(1, arrive + dt / 2.6);
-      if (calm.matches) progress = Math.round(scrollTarget());
+      if (calm.matches) progress = rests.reduce((a, b) => (Math.abs(b - scrollTarget()) < Math.abs(a - scrollTarget()) ? b : a));
       else travel(dt);
       grid.update(progress, speed, calm.matches ? 8 : time, dt, calm.matches ? { x: 0, y: 0 } : pointer, arrive);
       drawRide();
       showText();
+      tour();
       build(dt);
       drawWires();
       cycle(dt);
@@ -306,8 +339,9 @@ function start() {
     playIntro();
   });
 
-  document.querySelectorAll('#projets li').forEach((li, i) => {
+  projects.forEach((li, i) => {
     li.addEventListener('pointerenter', () => grid.setFocus(i));
+    li.addEventListener('pointerleave', () => grid.setFocus(Math.max(0, step)));
     li.addEventListener('focusin', () => grid.setFocus(i));
   });
   floors.forEach((row, i) => {
@@ -324,19 +358,21 @@ function start() {
     li.addEventListener('focusin', () => showScreen(i, true));
   });
   document.querySelectorAll('[data-screen]').forEach((a) => a.addEventListener('click', () => showScreen(+a.dataset.screen, true)));
-  // Les écrans se survolent et se cliquent aussi directement dans la scène.
-  const under = (e) =>
-    intro || flight || Math.abs(progress - 4) > 0.2 || !e.target.closest?.('main') || e.target.closest('a, button, h2')
-      ? -1
-      : grid.pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+  // Les écrans et les aperçus de projets se cliquent aussi directement dans la scène.
+  function under(e) {
+    if (intro || flight || !e.target.closest?.('main') || e.target.closest('a, button, h2')) return null;
+    const kind = here?.id === 'passions' ? 'screen' : here?.id === 'projets' ? 'project' : null;
+    const i = kind ? grid.pick(kind, (e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2) : -1;
+    return i < 0 ? null : { kind, i };
+  }
   addEventListener('pointermove', (e) => {
-    const i = under(e);
-    root.classList.toggle('over', i >= 0);
-    if (i >= 0) showScreen(i, true);
+    const hit = under(e);
+    root.classList.toggle('over', !!hit);
+    if (hit?.kind === 'screen') showScreen(hit.i, true);
   });
   addEventListener('click', (e) => {
-    const i = under(e);
-    if (i >= 0) passions[i].querySelector('button').click();
+    const hit = under(e);
+    if (hit) (hit.kind === 'screen' ? passions : projects)[hit.i].querySelector('button').click();
   });
 
   const direct = location.hash.length > 1;
@@ -355,8 +391,7 @@ function start() {
       },
       site(p, a = 1) {
         if (intro) endIntro();
-        const s = sections[p];
-        scrollTo({ top: s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, behavior: 'instant' });
+        scrollTo({ top: homes[p], behavior: 'instant' });
         progress = p;
         speed = 0;
         arrive = a;

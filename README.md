@@ -16,7 +16,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | Tous les textes du site |
-| `src/images/` | Les images des fiches ; `ecrans.webp` regroupe celles des six écrans des passions |
+| `src/images/` | Les images des fiches ; `anneaux.webp` et `ecrans.webp` regroupent celles affichées dans la scène |
 | `src/style.css` | Couleurs, typographie, mise en page |
 | `src/intro.js` | L'intro : ville, caméra, rythme (les clés `[seconde, valeur]`) |
 | `src/grid.js` | La Grille : décor et position de la caméra pour chaque section |
@@ -30,6 +30,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 - Le bouton « Passer l'intro » et la touche Échap mènent directement au site.
 - Si l'appareil peine, la définition baisse, puis le halo est retiré.
 - Avec les animations réduites ou sans WebGL, le contenu reste lisible sans intro.
+- Au défilement, chaque projet se présente dans son anneau ; `plan()` dans `src/main.js` règle les arrêts de la caméra.
 
 ## Prochaine étape
 
