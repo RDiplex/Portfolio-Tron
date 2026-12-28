@@ -10,6 +10,7 @@
   --soft: #bcd8e3;
   --panel: #020a11;
   --raised: #06202c;
+  --tint: 150deg;
   --gutter: clamp(20px, 5vw, 76px);
 }
 
@@ -24,6 +25,7 @@
   --soft: #ecd0bd;
   --panel: #0f0602;
   --raised: #2a1206;
+  --tint: -15deg;
 }
 
 * { box-sizing: border-box; min-width: 0; }
@@ -283,15 +285,36 @@ dialog {
   box-shadow: 0 0 60px color-mix(in srgb, var(--glow) 35%, transparent);
   overscroll-behavior: contain;
 }
-dialog[open] { animation: slide 0.35s cubic-bezier(0.2, 0.8, 0.1, 1); }
-@keyframes slide { from { transform: translateX(60px); opacity: 0; } }
-dialog::backdrop { background: rgb(0 1 5 / 0.6); }
+/* Un trait de néon se dresse au bord de l'écran, puis tire le panneau derrière lui. */
+dialog[open] { animation: unfold-sheet 0.5s; }
+dialog.closing { animation: fold 0.24s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+@keyframes unfold-sheet {
+  0% { transform: translateX(calc(100% - 2px)) scaleY(0); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  38% { transform: translateX(calc(100% - 2px)) scaleY(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.1, 1); }
+  100% { transform: none; }
+}
+@keyframes fold { to { transform: translateX(calc(100% + 60px)); } }
+dialog::backdrop { background: rgb(0 1 5 / 0.6); animation: veil 0.3s; }
+dialog.closing::backdrop { opacity: 0; transition: opacity 0.24s; }
+@keyframes veil { from { opacity: 0; } }
+
+/* Les éléments sortent du trait un par un. */
+.piece { opacity: 0; transform: translateX(-24px); }
+.piece.seen { opacity: 1; transform: none; transition: opacity 0.35s var(--d), transform 0.5s var(--d) cubic-bezier(0.2, 0.8, 0.2, 1); }
+h2.piece { transform: none; clip-path: inset(-20px 100% -20px -40px); }
+h2.piece.seen { clip-path: inset(-20px -40px -20px -40px); transition: opacity 0.1s var(--d), clip-path 0.6s var(--d) cubic-bezier(0.3, 0, 0.1, 1); }
+.star.piece { transform: none; clip-path: inset(50% -40px 50% -40px); }
+.star.piece.seen { clip-path: inset(-40px); transition: opacity 0.1s var(--d), clip-path 0.55s var(--d) cubic-bezier(0.3, 0, 0.1, 1); }
+/* Les photos se révèlent de haut en bas, d'abord dans la couleur du camp. */
+img.piece { transform: none; clip-path: inset(0 0 100% 0); filter: grayscale(1) sepia(1) hue-rotate(var(--tint)) saturate(2.4) brightness(1.5); }
+img.piece.seen { clip-path: inset(0); filter: none; transition: opacity 0.1s var(--d), clip-path 0.7s var(--d) cubic-bezier(0.3, 0, 0.2, 1), filter 0.7s calc(var(--d) + 0.35s); }
 html:has(dialog[open]) { overflow: hidden; }
 article { padding: 24px clamp(20px, 5vw, 48px) 56px; }
 article h2 { margin: 0.4rem 0 0.4rem; font-size: clamp(2.2rem, 5vw, 3.4rem); }
 article p + p { margin-top: 0.9rem; }
 .when { color: var(--neon); font-weight: 500; }
 .close {
+  z-index: 1;
   position: sticky;
   top: 16px;
   display: block;
@@ -355,6 +378,52 @@ article h3 { margin: 1.8rem 0 0.5rem; font-size: 1.35rem; font-stretch: 112%; fo
 html[data-phase='site'] #skip { display: none; }
 html[data-phase='intro'] :is(header, main) { opacity: 0; visibility: hidden; }
 
+/* Le mini-jeu : l'affichage posé sur l'arène. */
+html[data-phase='duel'] { overflow: hidden; }
+html[data-phase='duel'] :is(header, main, #skip) { opacity: 0; visibility: hidden; transition: none; }
+#duel { position: fixed; z-index: 5; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#duel > * { position: absolute; }
+.score { top: 18px; left: 50%; display: flex; align-items: center; gap: 14px; transform: translateX(-50%); font-size: 1.35rem; font-stretch: 112%; font-weight: 600; color: var(--neon); }
+.score .foe, .pips + .pips { color: var(--enemy); }
+.pips { display: flex; gap: 7px; }
+.pips + .pips { flex-direction: row-reverse; margin-left: 10px; }
+.pips i { width: 15px; height: 15px; border: 2px solid; border-radius: 50%; }
+.pips .won { background: currentColor; box-shadow: 0 0 14px currentColor; animation: won 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes won { from { transform: scale(2.6); opacity: 0; } }
+#duel .quit { top: 12px; right: var(--gutter); margin: 0; }
+#duel canvas { left: var(--gutter); bottom: 28px; width: clamp(96px, 13vw, 164px); height: auto; background: rgb(0 1 5 / 0.72); box-shadow: 0 0 0 2px color-mix(in srgb, var(--neon) 55%, transparent); }
+.say {
+  inset: 24% 0 auto;
+  max-width: none;
+  padding: 0 20px;
+  text-align: center;
+  font-size: clamp(2.8rem, 9vw, 6.5rem);
+  font-stretch: 125%;
+  font-weight: 600;
+  line-height: 1.05;
+  text-shadow: 0 0 44px var(--glow), 0 2px 18px var(--void);
+  animation: say 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes say { from { transform: scale(1.5); opacity: 0; } }
+.keys { inset: auto 0 34px; max-width: none; text-align: center; font-size: 1.15rem; font-weight: 500; text-shadow: 0 0 12px var(--void), 0 0 4px var(--void); transition: opacity 0.5s 1.6s; }
+.keys kbd { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-right: 4px; border: 2px solid var(--neon); font: inherit; background: var(--panel); }
+#duel:not([data-state='ready']) .keys { opacity: 0; }
+#duel .again { top: 50%; left: 50%; margin: 0; transform: translateX(-50%); font-size: 1.2rem; }
+#duel:not([data-state='end']) .again { display: none; }
+.secret { color: var(--neon); }
+[data-flat] .secret { display: none; }
+.finger { display: none; }
+@media (hover: none) and (pointer: coarse) { .mouse { display: none; } .finger { display: inline; } }
+
+@media (max-width: 700px) {
+  .score { left: var(--gutter); gap: 9px; transform: none; font-size: 1.1rem; }
+  .pips { gap: 5px; }
+  .pips + .pips { margin-left: 2px; }
+  .pips i { width: 13px; height: 13px; }
+  #duel .quit { padding: 0 1rem; }
+  .keys { bottom: calc(28px + max(96px, 13vw) + 24px); padding: 0 var(--gutter); }
+}
+
 /* Sans 3D : le nom dessiné remplace la scène. */
 html[data-flat] #scene { display: none; }
 html[data-flat] body { background: radial-gradient(120% 70% at 50% 100%, var(--night), var(--void)); }
@@ -411,7 +480,7 @@ html[data-flat] #still { display: block; width: min(86vw, 760px); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, ::before, ::after { transition: none !important; }
+  *, ::before, ::after, ::backdrop { transition: none !important; animation: none !important; }
 }
 
 @media (max-width: 380px) {

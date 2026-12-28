@@ -69,10 +69,11 @@ const distance = track(keys);
 
 export const bikeAt = (progress) => at(distance(progress));
 
-const neon = (k) =>
-  new THREE.MeshBasicMaterial({ color: new THREE.Color(0.42 * k, 1.25 * k, 1.6 * k) });
+const neon = (k, warm) =>
+  new THREE.MeshBasicMaterial({ color: warm ? new THREE.Color(1.6 * k, 0.55 * k, 0.12 * k) : new THREE.Color(0.42 * k, 1.25 * k, 1.6 * k) });
 
-const hull = new THREE.ShaderMaterial({
+const createHull = (warm) => new THREE.ShaderMaterial({
+  defines: warm ? { WARM: 1 } : {},
   side: THREE.DoubleSide,
   vertexShader: /* glsl */ `
     varying vec3 vN, vV;
@@ -89,12 +90,16 @@ const hull = new THREE.ShaderMaterial({
       float rim = pow(1.0 - min(abs(dot(n, normalize(vV))), 1.0), 3.0);
       float top = smoothstep(0.2, 1.0, abs(n.y));
       vec3 col = vec3(0.004, 0.010, 0.015) + vec3(0.02, 0.09, 0.13) * top * 0.5 + vec3(0.10, 0.42, 0.56) * rim * 0.55;
+      #ifdef WARM
+      col = vec3(col.b, col.g * 0.42, col.r * 0.5);
+      #endif
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
 
-// La moto, dessinée de profil vers +x puis mise en volume.
-function createModel() {
+// La moto, dessinée de profil vers +x puis mise en volume. `warm` : celle de l'adversaire.
+export function createModel(warm = false) {
+  const hull = createHull(warm);
   const bike = new THREE.Group();
   const add = (geo, mat, x = 0, y = 0, z = 0) => {
     const m = new THREE.Mesh(geo, mat);
@@ -107,8 +112,8 @@ function createModel() {
     g.translate(0, 0, -width / 2);
     return g;
   };
-  const bright = neon(1);
-  const soft = neon(0.55);
+  const bright = neon(1, warm);
+  const soft = neon(0.55, warm);
 
   for (const x of [-2.6, 2.6]) {
     add(new THREE.TorusGeometry(1.22, 0.42, 14, 48), hull, x, 1.66).scale.z = 1.25;

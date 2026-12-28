@@ -34,7 +34,7 @@ const additive = {
   side: THREE.DoubleSide,
 };
 
-function createSky() {
+export function createSky() {
   const material = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -75,9 +75,11 @@ function createSky() {
   return { mesh, material };
 }
 
-function createFloor() {
+// `path` : les deux lignes qui bordent le chemin de la visite.
+export function createFloor(path = true) {
   const material = new THREE.ShaderMaterial({
     transparent: true,
+    defines: path ? { PATH: 1 } : {},
     vertexShader: /* glsl */ `
       varying vec3 vW;
       void main() { vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
@@ -94,8 +96,10 @@ function createFloor() {
         float d = length(vW.xz - cameraPosition.xz);
         float fade = exp(-d * 0.0055);
         float g = grid(vW.xz, 12.0, 0.05) * 0.34 + grid(vW.xz + 30.0, 60.0, 0.11) * 0.95;
-        float path = exp(-pow(abs(abs(vW.x) - 30.0) * 1.4, 2.0));
-        vec3 col = vec3(0.10, 0.44, 0.56) * g * fade + vec3(0.3, 0.85, 1.0) * path * 0.5 * exp(-d * 0.004);
+        vec3 col = vec3(0.10, 0.44, 0.56) * g * fade;
+        #ifdef PATH
+        col += vec3(0.3, 0.85, 1.0) * exp(-pow(abs(abs(vW.x) - 30.0) * 1.4, 2.0)) * 0.5 * exp(-d * 0.004);
+        #endif
         vec3 v = normalize(cameraPosition - vW);
         float fres = pow(1.0 - max(v.y, 0.0), 5.0);
         col += vec3(0.001, 0.003, 0.006) + vec3(0.003, 0.012, 0.023) * fres;

@@ -30,6 +30,16 @@
       </button>
     </header>
 
+    <!-- Le mini-jeu caché, voir src/duel.js -->
+    <div id="duel" role="dialog" aria-label="Duel de motos" hidden>
+      <div class="score" role="img"><b>Toi</b><span class="pips"></span><span class="pips"></span><b class="foe">Clu</b></div>
+      <button class="go quit" type="button">Quitter</button>
+      <canvas width="246" height="246" aria-hidden="true"></canvas>
+      <p class="say" role="status"></p>
+      <p class="keys"><span class="mouse"><kbd>←</kbd> <kbd>→</kbd> pour tourner. Ne touche aucun mur.</span><span class="finger">Touche la gauche ou la droite de l’écran pour tourner.</span></p>
+      <button class="go again" type="button">Rejouer</button>
+    </div>
+
     <main>
       <section id="accueil" tabindex="-1">
         <div class="pane">
@@ -271,6 +281,7 @@
         <button class="close" type="button" aria-label="Fermer la fiche">Fermer</button>
         <h2 id="titre-jeux">Jeux vidéo</h2>
         <p>Joueur PC depuis de nombreuses années, après avoir commencé sur console. Les jeux vidéo combinent stratégie, compétition et immersion dans des univers fascinants.</p>
+        <p class="secret">Un duel de motos se cache sur ce site. <span class="mouse">Tape au clavier le titre de mon film préféré, en quatre lettres.</span><span class="finger">Touche cinq fois mon nom, en haut de l’écran.</span></p>
         <h3>World of Warcraft, mon jeu culte</h3>
         <p>12 ans de jeu et plus de 6 000 heures passées dans Azeroth. J’ai été membre de plusieurs guildes de haut niveau, spécialisé en PvE, avec des classements serveur obtenus.</p>
         <h3>Battlefield</h3>
