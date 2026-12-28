@@ -8,7 +8,10 @@ export function createPost(renderer, { samples = 2 } = {}) {
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples });
   const composer = new EffectComposer(renderer, target);
   const render = new RenderPass(new THREE.Scene(), new THREE.Camera());
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.19, 0.3, 0.32);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.19, 0.18, 0.32);
+  // Le halo est flou par nature : le calculer deux fois plus petit ne se voit pas.
+  const sizeBloom = bloom.setSize.bind(bloom);
+  bloom.setSize = (w, h) => sizeBloom(w / 2, h / 2);
   const final = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, uFlash: { value: 0 }, uTime: { value: 0 }, uWarp: { value: 0 } },
     vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,

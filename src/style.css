@@ -10,7 +10,8 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
-html { background: var(--void); scroll-behavior: smooth; }
+html { background: var(--void); }
+html[data-flat] { scroll-behavior: smooth; }
 body {
   margin: 0;
   color: var(--ink);
@@ -53,8 +54,9 @@ nav a:hover, nav a[aria-current] { color: var(--ink); background-size: 100% 2px;
 nav a:hover { background-image: linear-gradient(var(--enemy), var(--enemy)); }
 
 main { position: relative; z-index: 1; }
-section { min-height: 210vh; }
-section:first-child, section:last-child { min-height: 150vh; }
+section { min-height: 150vh; }
+section:first-child, section:last-child { min-height: 100vh; }
+section:focus { outline: none; }
 .pane {
   position: sticky;
   top: 0;
@@ -68,7 +70,7 @@ section:first-child, section:last-child { min-height: 150vh; }
   max-width: calc(var(--gutter) + 33rem);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.45s, visibility 0.45s;
+  transition: opacity 0.3s, visibility 0.3s;
 }
 /* Voile sous le texte, pour qu'il reste lisible devant la ville. */
 section:not(#accueil) .pane::before {
@@ -79,6 +81,8 @@ section:not(#accueil) .pane::before {
   background: linear-gradient(90deg, rgb(0 1 5 / 0.86) 45%, transparent);
 }
 .on .pane { opacity: 1; visibility: visible; }
+/* Pendant un vol, seule la section d'arrivée affiche son texte. */
+html[data-flight] section:not(.goal) .pane { opacity: 0; visibility: hidden; }
 
 h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 #still { display: none; }

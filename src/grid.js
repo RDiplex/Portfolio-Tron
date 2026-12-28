@@ -1,20 +1,24 @@
 import * as THREE from 'three';
 import { createNeonName } from './neon.js';
 import { createBlocks, seeded } from './blocks.js';
-import { lerp, smooth } from './curves.js';
+import { smooth, track } from './curves.js';
 
 const CYAN = [0.22, 0.72, 0.9];
 const ORANGE = [1.0, 0.3, 0.05];
 
-// Une étape par section : position de caméra, point visé, et décalage du cadre
-// pour laisser la place au texte (grand écran : à gauche, mobile : en bas).
-const STATIONS = [
-  { pos: [0, 9, 0], look: [0, 6, -90], shift: 0, lift: 0.04 },
-  { pos: [0, 15, -300], look: [0, 17, -372], shift: 1, lift: 1 },
-  { pos: [0, 13, -560], look: [0, 19, -640], shift: 1, lift: 1 },
-  { pos: [0, 24, -800], look: [0, 25, -890], shift: 1, lift: 1 },
-  { pos: [0, 7, -1060], look: [0, 34, -1190], shift: 1, lift: 1 },
-];
+// Trajet de la caméra, en fonction de la progression (0 = accueil, 1 = projets...).
+// Des courbes continues : la caméra ralentit devant une section sans jamais s'arrêter net.
+const TOWER_X = -36; // la tour est à côté du chemin, la caméra la longe
+const PATH = {
+  y: track([[0, 9], [1, 15], [1.3, 16.5], [2, 13], [3, 24], [4, 7]]),
+  z: track([[0, 0], [1, -300], [2, -560], [3, -800], [4, -1060]]),
+  lookX: track([[0, 0], [2.2, 0], [3, TOWER_X], [3.8, 0], [4, 0]]),
+  lookY: track([[0, 6], [1, 17], [2, 19], [3, 25], [4, 34]]),
+  lookZ: track([[0, -90], [1, -372], [2, -640], [3, -890], [4, -1190]]),
+  // Décalage du cadre pour laisser la place au texte : à gauche sur grand écran, en bas sur mobile.
+  shift: track([[0, 0], [1, 1], [4, 1]]),
+  lift: track([[0, 0.04], [1, 1], [4, 1]]),
+};
 
 const additive = {
   blending: THREE.AdditiveBlending,
@@ -99,7 +103,7 @@ function createFloor() {
 
 // Disque lumineux : une face gravée, une tranche néon.
 function createDisc(radius, tint) {
-  const uniforms = { uTime: { value: 0 }, uGlow: { value: 0.6 }, uTint: { value: new THREE.Vector3(...tint) } };
+  const uniforms = { uTime: { value: 0 }, uGlow: { value: 0.6 }, uFade: { value: 1 }, uTint: { value: new THREE.Vector3(...tint) } };
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms,
@@ -107,7 +111,7 @@ function createDisc(radius, tint) {
       varying vec2 vP;
       void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime, uGlow;
+      uniform float uTime, uGlow, uFade;
       uniform vec3 uTint;
       varying vec2 vP;
       float ring(float r, float c, float w) {
@@ -128,7 +132,7 @@ function createDisc(radius, tint) {
         }
         vec3 col = uTint * (halo * uGlow + track * 0.28 * uGlow) + mix(uTint, vec3(1.0), 0.45) * neon * uGlow * 1.5;
         col += vec3(0.004, 0.009, 0.013);
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col * uFade, 1.0);
       }`,
   });
   const group = new THREE.Group();
@@ -167,7 +171,7 @@ function createSpiral(count, z) {
   geo.setAttribute('seed', new THREE.BufferAttribute(data, 4));
   const material = new THREE.ShaderMaterial({
     ...additive,
-    uniforms: { uTime: { value: 0 }, uScale: { value: 400 } },
+    uniforms: { uTime: { value: 0 }, uScale: { value: 400 }, uFade: { value: 1 } },
     vertexShader: /* glsl */ `
       attribute vec4 seed;
       uniform float uTime, uScale;
@@ -189,12 +193,13 @@ function createSpiral(count, z) {
         vHot = step(0.93, seed.w);
       }`,
     fragmentShader: /* glsl */ `
+      uniform float uFade;
       varying float vA;
       varying float vHot;
       void main() {
         vec2 q = abs(gl_PointCoord - 0.5);
         if (max(q.x, q.y) > 0.42) discard;
-        gl_FragColor = vec4(mix(vec3(0.12, 0.55, 0.75), vec3(0.9, 1.0, 1.0), vHot) * vA, 1.0);
+        gl_FragColor = vec4(mix(vec3(0.12, 0.55, 0.75), vec3(0.9, 1.0, 1.0), vHot) * vA * uFade, 1.0);
       }`,
   });
   const mesh = new THREE.Points(geo, material);
@@ -261,8 +266,8 @@ export function createGrid(aspect) {
     let y = 2;
     for (let i = 0; i < 5; i++) {
       const w = 30 - i * 4;
-      for (let k = 0; k < 3; k++) boxes.push({ x: 0, y: y + k * 2.5, z: -890, w: w - k * 0.8, h: 1.7, d: w - k * 0.8, seed: 0.1, lit: 0, tint: [0.42, 1.25, 1.6] });
-      boxes.push({ x: 0, y: y + 7.6, z: -890, w: w * 0.62, h: 1.4, d: w * 0.62, seed: 0.1, lit: 0, tint: [0.7, 1.1, 1.2] });
+      for (let k = 0; k < 3; k++) boxes.push({ x: TOWER_X, y: y + k * 2.5, z: -890, w: w - k * 0.8, h: 1.7, d: w - k * 0.8, seed: 0.1, lit: 0, tint: [0.42, 1.25, 1.6] });
+      boxes.push({ x: TOWER_X, y: y + 7.6, z: -890, w: w * 0.62, h: 1.4, d: w * 0.62, seed: 0.1, lit: 0, tint: [0.7, 1.1, 1.2] });
       y += 9.2;
     }
     // Marches du portail.
@@ -311,6 +316,7 @@ export function createGrid(aspect) {
   }
 
   let portrait = null;
+  let fov = 50;
   let width = 1;
   let height = 1;
   function resize(w, h) {
@@ -318,14 +324,14 @@ export function createGrid(aspect) {
     height = h;
     camera.aspect = w / h;
     const p = camera.aspect < 0.9;
-    camera.fov = p ? 62 : 50;
+    fov = p ? 62 : 50;
     if (p !== portrait) {
       portrait = p;
       placeName(p);
     }
     // Le nom occupe toujours la même part de la largeur de l'écran.
     const dist = 90;
-    const k = (2 * dist * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * (p ? 0.84 : 0.76)) / names[0].width;
+    const k = (2 * dist * Math.tan((fov * Math.PI) / 360) * camera.aspect * (p ? 0.84 : 0.76)) / names[0].width;
     const base = 6 + (names[0].height * k) / 2;
     names[0].mesh.scale.setScalar(k);
     names[1].mesh.scale.set(k, -k, k);
@@ -343,27 +349,19 @@ export function createGrid(aspect) {
     camera,
     resize,
     setFocus: (i) => (cur.focus = i),
-    // `progress` : position fractionnaire dans les sections. `arrive` : 0 au sortir de l'intro, 1 posé.
-    update(progress, time, dt, pointer, arrive) {
-      const i = Math.min(STATIONS.length - 2, Math.max(0, Math.floor(progress)));
-      const f = Math.min(1, Math.max(0, progress - i));
-      const e = smooth(0, 1, f);
-      const a = STATIONS[i];
-      const b = STATIONS[i + 1];
-      const mix = (k, j) => lerp(a[k][j], b[k][j], e);
+    // `progress` : position dans le trajet, `speed` : sections par seconde,
+    // `arrive` : 0 au sortir de l'intro, 1 posé.
+    update(progress, speed, time, dt, pointer, arrive) {
+      const p = progress;
       const drop = Math.pow(1 - arrive, 3);
-      camera.position.set(
-        mix('pos', 0) + pointer.x * 2.2 + Math.sin(f * Math.PI) * 3 * (i % 2 ? -1 : 1),
-        mix('pos', 1) - pointer.y * 1.2 + drop * 150,
-        mix('pos', 2) + drop * 90,
-      );
-      look.set(mix('look', 0), mix('look', 1), mix('look', 2));
-      camera.up.set(Math.sin(f * Math.PI) * 0.05 * (i % 2 ? 1 : -1) - drop * 0.5, 1, 0);
+      const sway = Math.sin(p * Math.PI) ** 2;
+      camera.position.set(pointer.x * 2.2, PATH.y(p) - pointer.y * 1.2 + drop * 150, PATH.z(p) + drop * 90);
+      look.set(PATH.lookX(p), PATH.lookY(p), PATH.lookZ(p));
+      camera.up.set(sway * 0.035 - drop * 0.5, 1, 0);
       camera.lookAt(look);
-      const shift = lerp(a.shift, b.shift, e);
-      const lift = lerp(a.lift, b.lift, e);
-      const dx = portrait ? 0 : -shift * 0.2 * width;
-      const dy = portrait ? lift * 0.21 * height : 0;
+      camera.fov = fov + 9 * (1 - Math.exp(-Math.abs(speed) * 0.45)); // sensation de vitesse
+      const dx = portrait ? 0 : -PATH.shift(p) * 0.2 * width;
+      const dy = portrait ? PATH.lift(p) * 0.21 * height : 0;
       camera.setViewOffset(width, height, dx, dy, width, height);
       floor.position.set(0, 0, Math.round(camera.position.z / 60) * 60);
 
@@ -375,7 +373,8 @@ export function createGrid(aspect) {
       for (const s of [real, mirror]) {
         const c = camera.position.z;
         s.discs.forEach((d, k) => {
-          d.group.visible = c > -440 && c < -60;
+          d.uniforms.uFade.value = smooth(-50, -170, c);
+          d.group.visible = c > -440 && c < -50;
           d.uniforms.uTime.value = time;
           d.uniforms.uGlow.value = glow[k];
           d.group.rotation.y = Math.sin(time * 0.35 + k * 1.9) * 0.42;
@@ -384,7 +383,8 @@ export function createGrid(aspect) {
           d.group.scale.setScalar(0.9 + glow[k] * 0.12);
         });
         s.spiral.material.uniforms.uTime.value = time;
-        s.spiral.mesh.visible = c > -660 && c < -260;
+        s.spiral.material.uniforms.uFade.value = smooth(-180, -400, c);
+        s.spiral.mesh.visible = c > -665 && c < -180;
         const near = smooth(-620, -960, c);
         s.beam.uniforms.uTime.value = time;
         s.beam.uniforms.uGain.value = near;
