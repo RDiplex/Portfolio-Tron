@@ -2,7 +2,7 @@ import '@fontsource-variable/saira/wdth.css';
 import './style.css';
 import * as THREE from 'three';
 import { toSVG } from './glyphs.js';
-import { createIntro, INTRO_END, INTRO_SHORT } from './intro.js';
+import { createIntro, INTRO_END } from './intro.js';
 import { createGrid } from './grid.js';
 import { createPost } from './post.js';
 import { clamp01 } from './curves.js';
@@ -16,23 +16,6 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 document.querySelector('#mark').innerHTML = toSVG(['MARTIN HOUZIAUX']);
 document.querySelector('#still').innerHTML = toSVG(['MARTIN', 'HOUZIAUX']);
-
-const memory = {
-  get seen() {
-    try {
-      return localStorage.getItem('tron-intro') === '1';
-    } catch {
-      return false;
-    }
-  },
-  save() {
-    try {
-      localStorage.setItem('tron-intro', '1');
-    } catch {
-      /* stockage indisponible : l'intro complète se rejouera */
-    }
-  },
-};
 
 function start() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -61,10 +44,10 @@ function start() {
     intro?.resize(w / h);
   }
 
-  function playIntro(from) {
+  function playIntro() {
     intro?.dispose();
     intro = createIntro(innerWidth / innerHeight);
-    introTime = from;
+    introTime = 0;
     arrive = 0;
     progress = 0;
     speed = 0;
@@ -76,7 +59,6 @@ function start() {
   function endIntro() {
     intro?.dispose();
     intro = null;
-    memory.save();
     root.dataset.phase = 'site';
   }
 
@@ -201,11 +183,6 @@ function start() {
       e.preventDefault();
       flyTo(section);
       section.focus({ preventScroll: true });
-      try {
-        history.replaceState(null, '', a.hash);
-      } catch {
-        /* adresse non modifiable dans certains cadres */
-      }
     }),
   );
   addEventListener('pointermove', (e) => {
@@ -218,7 +195,7 @@ function start() {
     if (flight && /^(Arrow|Page|Home|End)/.test(e.key)) land();
     if (e.key === 'Escape' && intro) endIntro();
   });
-  replay.addEventListener('click', () => playIntro(0));
+  replay.addEventListener('click', () => playIntro());
 
   document.querySelectorAll('.projects li').forEach((li, i) => {
     li.addEventListener('pointerenter', () => grid.setFocus(i));
@@ -227,14 +204,14 @@ function start() {
 
   const direct = location.hash.length > 1;
   if (calm.matches || direct) root.dataset.phase = 'site';
-  else playIntro(memory.seen ? INTRO_SHORT : 0);
+  else playIntro();
   if (calm.matches) replay.hidden = true;
 
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('step')) {
     // Rendu image par image, pour les captures de contrôle.
     window.tron = {
       intro(t) {
-        if (!intro) playIntro(0);
+        if (!intro) playIntro();
         introTime = t;
         time = t;
         frame(0);

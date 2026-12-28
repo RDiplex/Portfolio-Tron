@@ -4,7 +4,6 @@ import { createBlocks, seeded } from './blocks.js';
 import { track, smooth } from './curves.js';
 
 export const INTRO_END = 14.6;
-export const INTRO_SHORT = 10.6; // reprise de l'intro pour un visiteur déjà venu
 
 const NAME_Y = 26;
 const SIZE = 15;

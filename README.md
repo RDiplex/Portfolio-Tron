@@ -24,7 +24,7 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 
 ## Comportement
 
-- L'intro complète dure 14,6 secondes. Un visiteur déjà venu n'en voit que la fin.
+- L'intro dure 14,6 secondes et se joue en entier à chaque ouverture, sauf si l'adresse vise une section (`#projets`).
 - Le bouton « Passer l'intro » et la touche Échap mènent directement au site.
 - Si l'appareil peine, la définition baisse, puis le halo est retiré.
 - Avec les animations réduites ou sans WebGL, le contenu reste lisible sans intro.
