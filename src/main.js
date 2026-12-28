@@ -271,7 +271,33 @@ function start() {
     speed = (speed - w * v) * k;
   }
 
+  // Mode Clu : tout passe à l'orange, en une onde qui part du bouton.
+  const clu = document.querySelector('#clu');
+  const wave = post.final.uWave;
+  clu.addEventListener('click', () => {
+    const on = clu.getAttribute('aria-pressed') !== 'true';
+    const r = clu.getBoundingClientRect();
+    clu.setAttribute('aria-pressed', on);
+    post.final.uCamp.value.set(on ? 0 : 1, on ? 1 : 0);
+    post.final.uFrom.value.set((r.left + 13) / innerWidth, 1 - (r.top + r.height / 2) / innerHeight, innerWidth / innerHeight);
+    wave.value = calm.matches ? 9 : 0;
+    turn();
+  });
+  // Les textes et les photos changent quand l'onde a couvert la moitié de l'écran.
+  let turned = false;
+  function turn() {
+    const on = clu.getAttribute('aria-pressed') === 'true';
+    if (on === turned || wave.value < innerWidth / innerHeight / 2) return;
+    turned = on;
+    root.classList.toggle('clu', on);
+    grid.setClu(on ? 1 : 0);
+  }
+
   function frame(dt) {
+    if (wave.value < 9) {
+      wave.value += dt * (0.6 + wave.value * 2.6);
+      turn();
+    }
     time += dt;
     const k = 1 - Math.exp(-dt * 4);
     pointer.x += (pointer.tx - pointer.x) * k;
@@ -459,6 +485,8 @@ try {
   console.warn('Scène 3D indisponible', error);
   root.dataset.phase = 'site';
   root.dataset.flat = '';
+  const clu = document.querySelector('#clu');
+  clu.onclick = () => clu.setAttribute('aria-pressed', root.classList.toggle('clu'));
   noReplay();
 }
 

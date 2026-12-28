@@ -248,9 +248,17 @@ function createBeam(z) {
   return { group, uniforms, rings };
 }
 
+// Le mode Clu échange les couleurs de toute l'image ; les photos sont inversées
+// d'avance pour garder les leurs.
+const uClu = { value: 0 };
+const KEEP = /* glsl */ `
+  uniform float uClu;
+  vec3 keep(vec3 c) { return mix(c, vec3(c.b, max((c.g - 0.62 * c.b) / 0.38, -1.0), c.r), uClu); }`;
+
 // Aperçu d'un projet, au centre de son anneau.
 function createPicture(index, map) {
   const uniforms = {
+    uClu,
     uMap: { value: map },
     uCell: { value: new THREE.Vector2(index % 3, index < 3 ? 1 : 0) },
     uShow: { value: 0 },
@@ -263,7 +271,7 @@ function createPicture(index, map) {
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: /* glsl */ `${KEEP}
       uniform sampler2D uMap;
       uniform vec2 uCell;
       uniform float uShow;
@@ -275,7 +283,7 @@ function createPicture(index, map) {
         // L'image s'ouvre depuis le centre, d'abord en bleu puis en couleurs.
         float r = length(uv - 0.5) * 2.0;
         float open = 1.0 - smoothstep(uShow * 1.15 - 0.15, uShow * 1.15, r);
-        vec3 col = mix(vec3(0.10, 0.44, 0.58) * (g + 0.05), img * mix(0.72, 0.34, smoothstep(0.35, 0.95, g)), smoothstep(0.5, 1.0, uShow));
+        vec3 col = mix(vec3(0.10, 0.44, 0.58) * (g + 0.05), keep(img * mix(0.72, 0.34, smoothstep(0.35, 0.95, g))), smoothstep(0.5, 1.0, uShow));
         gl_FragColor = vec4(col, open);
       }`,
   });
@@ -289,6 +297,7 @@ function createPicture(index, map) {
 const SCREEN = { w: 27, h: 16.875 };
 function createScreen(index, map) {
   const uniforms = {
+    uClu,
     uMap: { value: map },
     uCell: { value: new THREE.Vector2(index % 3, index < 3 ? 1 : 0) },
     uOn: { value: 0 },
@@ -302,7 +311,7 @@ function createScreen(index, map) {
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */ `
+    fragmentShader: /* glsl */ `${KEEP}
       uniform sampler2D uMap;
       uniform vec2 uCell;
       uniform float uOn, uFade, uTime;
@@ -323,7 +332,7 @@ function createScreen(index, map) {
         float scan = 0.86 + 0.14 * sin(p.y * 9.0) * (1.0 - smoothstep(0.05, 0.2, w));
         float sweep = exp(-pow((fract(uTime * 0.13 + uCell.x * 0.21 + uCell.y * 0.4) * 1.4 - 0.2 - uv.y) * 16.0, 2.0)) * 0.05;
         vec3 mono = vec3(0.10, 0.44, 0.58) * (g * 0.9 + 0.035) * scan;
-        vec3 col = mix(mono, img * 0.85, uOn) + vec3(0.2, 0.7, 0.9) * sweep;
+        vec3 col = mix(mono, keep(img * 0.85), uOn) + vec3(0.2, 0.7, 0.9) * sweep;
         col = mix(col, vec3(0.42, 1.25, 1.6) * (0.45 + 0.85 * uOn), edge);
         gl_FragColor = vec4(col, uFade);
       }`,
@@ -495,6 +504,7 @@ export function createGrid(aspect, onTexture) {
     resize,
     setFocus: (i) => (cur.focus = i),
     setFloor: (i) => (cur.floor = i), // -1 : tous les étages à égalité
+    setClu: (v) => (uClu.value = v),
     setBuilt: (n) => (cur.built = n), // étages déjà allumés, en partant du haut
     setScreen: (i) => (cur.screen = i),
     // Progression à laquelle le projet `k` se lit dans son anneau.
