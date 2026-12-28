@@ -33,8 +33,8 @@ function start() {
   // Hauteur de l'image : sur téléphone, elle ne dépend pas de la barre d'adresse, qui va et vient.
   const tall = () => canvas.clientHeight || innerHeight;
   const small = Math.min(innerWidth, innerHeight) < 600;
-  const post = createPost(renderer, { samples: small ? 0 : 2 });
-  let ratio = Math.min(devicePixelRatio || 1, 1.5);
+  const post = createPost(renderer, { samples: small ? 4 : 2 });
+  let ratio = Math.min(devicePixelRatio || 1, small ? 2 : 1.5); // adapt() la baisse si l'appareil peine
 
   const grid = createGrid(innerWidth / tall(), (t) => renderer.initTexture(t));
   const derez = createDerez(small);
@@ -108,9 +108,9 @@ function start() {
   let spotted = null; // section en cours et avancée dedans, pour s'y retrouver si l'écran tourne
   let shown = null; // section dont le texte est là, ou en train de se composer
   const paneTop = (s, y) => Math.max(0, s.offsetTop - y) + Math.min(0, s.offsetTop + s.offsetHeight - s.firstElementChild.offsetHeight - y);
-  const topNow = (s) => paneTop(s, flight && s === sections[flight.to] ? flight.y1 : scrollY);
+  const topNow = (s) => paneTop(s, flight?.section === s ? flight.y1 : scrollY);
   function place() {
-    if (flight) return (1 - flight.t) * flight.length <= FORM * 0.72 ? sections[flight.to] : null;
+    if (flight) return flight.section === shown || (1 - flight.t) * flight.length <= FORM * 0.72 ? flight.section : null;
     const h = innerHeight;
     return sections.find((s) => {
       const out = Math.max(s.offsetTop - scrollY, scrollY - (s.offsetTop + s.offsetHeight - h));
@@ -154,6 +154,43 @@ function start() {
     grid.setBuilt(built);
   }
 
+  // Sur un écran étroit, un seul domaine est ouvert à la fois : ils défilent tout seuls,
+  // et l'étage correspondant s'allume dans la tour.
+  const narrow = matchMedia('(max-width: 700px), (max-aspect-ratio: 9/10)');
+  floors.forEach((row) => {
+    const dd = row.lastElementChild;
+    dd.innerHTML = `<div>${dd.innerHTML.split(', ').map((t, i) => `<span style="--i: ${i}">${t}</span>`).join('<i>, </i>')}</div>`;
+    row.addEventListener('click', () => solo && openFloor(floors.indexOf(row), 9));
+  });
+  let solo = false;
+  let open = -1;
+  let dwell = 0;
+  function openFloor(i, hold = 0) {
+    dwell = -hold;
+    open = i;
+    floors.forEach((row, k) => row.classList.toggle('open', k === i));
+    grid.setFloor(i);
+  }
+  function setSolo() {
+    const was = solo;
+    solo = narrow.matches && !calm.matches;
+    skills.classList.toggle('solo', solo);
+    if (solo !== was) openFloor(solo ? 0 : -1);
+    const list = floors[0].parentElement;
+    list.style.height = '';
+    if (!solo) return;
+    // Hauteur réservée au plus long domaine, pour que rien ne saute.
+    const heads = floors.reduce((h, row) => h + row.firstElementChild.offsetHeight, 0);
+    list.style.height = `${heads + Math.max(...floors.map((row) => row.lastElementChild.firstElementChild.scrollHeight))}px`;
+  }
+  function browse(dt) {
+    if (!solo) return;
+    if (Math.abs(progress - 3) > 0.3) return open > 0 && openFloor(0);
+    if (flight || built < floors.length) return;
+    dwell += dt;
+    if (dwell > 2.8) openFloor((open + 1) % floors.length);
+  }
+
   // Écrans des passions : ils s'allument à tour de rôle tant que personne n'y touche.
   const passions = [...document.querySelectorAll('#passions li')];
   let screen = -1; // -1 : aucun écran allumé
@@ -175,6 +212,7 @@ function start() {
   }
 
   function resize() {
+    setSolo();
     plan();
     marks = [menu[0].offsetLeft + 13, ...menu.map((a) => a.offsetLeft + a.offsetWidth / 2)];
     ridden = -1;
@@ -219,6 +257,7 @@ function start() {
   let homes = []; // position de défilement de chaque section
   let halts = []; // idem pour chaque projet
   let rests = [0]; // progressions où la caméra se pose
+  let stops = []; // les étapes de la visite : { y, section }
   function plan() {
     const h = tall();
     const keys = [];
@@ -241,31 +280,67 @@ function start() {
     pass(4);
     keys.push([Math.max(homes[5], homes[4] + h), 5]);
     route = track(keys);
+
+    stops = [];
+    sections.forEach((section, i) => {
+      if (i === 1) return halts.forEach((y) => stops.push({ y, section }));
+      const { top, end } = box[i];
+      const over = section.firstElementChild.offsetHeight - innerHeight;
+      if (over < 28) return stops.push({ y: homes[i], section });
+      // Texte plus haut que l'écran : plusieurs étapes, pour tout lire.
+      const n = Math.ceil(over / (innerHeight * 0.7));
+      const from = Math.max(top, end - over);
+      for (let k = 0; k <= n; k++) stops.push({ y: from + ((end - from) * k) / n, section });
+    });
   }
   const scrollTarget = () => route(scrollY);
 
-  // Un clic dans le menu : un seul vol, direct, même vers la dernière section.
-  function flyTo(section) {
-    const index = sections.indexOf(section);
-    const top = homes[index];
-    if (calm.matches) return scrollTo(0, top);
-    const gap = Math.abs(index - progress);
-    if (gap < 0.01) return;
-    flight = { from: progress, to: index, y0: scrollY, y1: top, t: 0, length: 0.95 + 0.12 * Math.max(0, gap - 1) };
+  // Un vol jusqu'à une étape, menu, molette ou doigt : il part à la vitesse en cours, sans à-coup.
+  function go(stop) {
+    const { y, section } = stops[stop];
+    if (calm.matches) return scrollTo(0, y);
+    const to = route(y);
+    const gap = to - progress;
+    if (Math.abs(gap) < 0.002 && Math.abs(y - scrollY) < 2) return;
+    const length = Math.abs(gap) < 0.4 ? 0.7 : 0.95 + 0.12 * Math.max(0, Math.abs(gap) - 1);
+    const v = speed * length;
+    flight = { stop, section, from: progress, to, v: gap > 0 ? Math.min(Math.max(v, 0), gap * 2) : Math.max(Math.min(v, 0), gap * 2), y0: scrollY, y1: y, t: 0, length };
+  }
+  const flyTo = (section) => go(stops.findIndex((s) => s.section === section));
+
+  // Un geste, une étape. Pendant un vol, le geste suivant attend que l'arrivée soit proche.
+  const nearest = () => stops.reduce((a, s, i) => (Math.abs(s.y - scrollY) < Math.abs(stops[a].y - scrollY) ? i : a), 0);
+  let queued = 0;
+  function advance(way, wait = true) {
+    if (flight && flight.t < 0.6) {
+      if (wait) queued = way;
+      return;
+    }
+    queued = 0;
+    const from = flight ? flight.stop : nearest();
+    go(Math.min(stops.length - 1, Math.max(0, from + way)));
   }
 
   const land = () => (flight = null);
+  // Revient à l'étape la plus proche, sans bloquer le geste suivant.
+  function settle() {
+    if (flight || Math.abs(stops[nearest()].y - scrollY) < 2) return;
+    go(nearest());
+    if (flight) flight.soft = true;
+  }
 
   function travel(dt) {
     const before = progress;
     if (flight) {
       flight.t = Math.min(1, flight.t + dt / flight.length);
-      const t = flight.t;
-      const e = t * t * t * (t * (t * 6 - 15) + 10);
-      progress = flight.from + (flight.to - flight.from) * e;
-      scrollTo(0, flight.y0 + (flight.y1 - flight.y0) * e);
+      const { t, from, to, v } = flight;
+      const d = to - from;
+      const t3 = t * t * t;
+      progress = from + v * t + t3 * (10 * d - 6 * v + t * (8 * v - 15 * d + t * (6 * d - 3 * v)));
+      scrollTo(0, flight.y0 + (flight.y1 - flight.y0) * t3 * (t * (t * 6 - 15) + 10));
       speed = dt > 0 ? (progress - before) / dt : 0;
       if (t === 1) land();
+      if (queued && t >= 0.6) advance(queued);
       return;
     }
     // Ressort amorti : la vitesse reste continue, même à la molette.
@@ -401,6 +476,7 @@ function start() {
       else showText(dt);
       tour();
       build(dt);
+      browse(dt);
       drawWires();
       cycle(dt);
       post.use(grid.scene, grid.camera);
@@ -459,7 +535,65 @@ function start() {
     if (!flight) [progress, speed] = [route(y), 0];
   });
   document.fonts?.ready.then(resize);
-  for (const type of ['wheel', 'touchstart']) addEventListener(type, () => flight && land(), { passive: true });
+
+  // Molette, doigt et clavier : la visite avance d'étape en étape.
+  const guided = (e) => root.dataset.phase === 'site' && !gate && !calm.matches && !e.target.closest?.('dialog');
+  if (!calm.matches) root.dataset.steps = '';
+  let push = { at: 0, size: 0 };
+  addEventListener(
+    'wheel',
+    (e) => {
+      if (!guided(e) || e.ctrlKey) return;
+      e.preventDefault();
+      const size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1);
+      const last = push;
+      push = { at: e.timeStamp, size };
+      // Un pavé tactile continue sur son élan : seule une nouvelle impulsion compte.
+      const fresh = e.timeStamp - last.at > 150 || size > last.size * 1.3 + 4 || (size >= 80 && size === last.size);
+      if (size > 3 && fresh) advance(Math.sign(e.deltaY), false);
+    },
+    { passive: false },
+  );
+  let drag = null;
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    if (flight?.soft) land();
+    drag = guided(e) && e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: e.timeStamp, from: scrollY, free: !flight } : null;
+  }, { passive: true });
+  addEventListener(
+    'touchmove',
+    (e) => {
+      if (!drag || e.touches.length > 1) return (drag = null);
+      if (e.cancelable) e.preventDefault();
+      // La scène suit un peu le doigt, pour qu'on sente le geste.
+      const dy = drag.y - e.touches[0].clientY;
+      if (drag.free && !flight) scrollTo(0, drag.from + Math.sign(dy) * Math.min(Math.abs(dy) * 0.3, innerHeight * 0.07));
+    },
+    { passive: false },
+  );
+  addEventListener('touchend', (e) => {
+    if (!drag) return;
+    const t = e.changedTouches[0];
+    const dy = drag.y - t.clientY;
+    const quick = Math.abs(dy) / Math.max(1, e.timeStamp - drag.at) > 0.35;
+    const vertical = Math.abs(dy) > Math.abs(t.clientX - drag.x);
+    const { free, from } = drag;
+    drag = null;
+    if (vertical && (Math.abs(dy) > 48 || (quick && Math.abs(dy) > 14))) {
+      if (free && !flight) scrollTo(0, from); // l'étape se compte depuis le départ du geste
+      advance(Math.sign(dy));
+    } else settle();
+  });
+  // Barre de défilement, recherche dans la page : on finit toujours sur une étape.
+  let idle = 0;
+  addEventListener('scroll', () => {
+    clearTimeout(idle);
+    if (calm.matches) return;
+    idle = setTimeout(() => {
+      if (drag || flight || gate || root.dataset.phase !== 'site') return;
+      settle();
+    }, 350);
+  });
   document.querySelectorAll('a[href^="#"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       const section = document.querySelector(a.hash);
@@ -476,9 +610,16 @@ function start() {
   });
   skip.addEventListener('click', endIntro);
   addEventListener('keydown', (e) => {
-    if (flight && /^(Arrow|Page|Home|End)/.test(e.key)) land();
-    if (e.key === 'Escape' && intro) endIntro();
+    const way = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+    const end = { Home: 0, End: stops.length - 1 }[e.key];
+    if (!guided(e) || intro || (way ?? end) === undefined || (e.key === ' ' && e.target.closest('a, button'))) return escape(e);
+    e.preventDefault();
+    if (way) advance(way);
+    else go(end);
   });
+  function escape(e) {
+    if (e.key === 'Escape' && intro) endIntro();
+  }
   replay.addEventListener('click', () => playIntro());
   document.querySelector('[data-replay]').addEventListener('click', (e) => {
     e.target.closest('dialog').close();
@@ -521,7 +662,15 @@ function start() {
     if (hit) (hit.kind === 'screen' ? passions : projects)[hit.i].querySelector('button').click();
   });
 
-  const direct = location.hash.length > 1;
+  // Une adresse qui vise une section y mène tout de suite, sans intro.
+  history.scrollRestoration = 'manual';
+  const direct = sections.find((s) => `#${s.id}` === location.hash);
+  if (direct) {
+    const { y } = stops.find((s) => s.section === direct);
+    scrollTo({ top: y, behavior: 'instant' });
+    progress = route(y);
+    spotted = [direct, (y - direct.offsetTop) / direct.offsetHeight];
+  }
   if (calm.matches || direct) root.dataset.phase = 'site';
   else playIntro();
   if (calm.matches) noReplay();

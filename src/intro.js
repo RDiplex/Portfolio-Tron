@@ -74,9 +74,17 @@ function createCity(half, nameHalf, name) {
   for (let x = blocks[0][0] - 24; x > -540; x -= 114) blocks.push([x - 90, x]);
   for (let x = blocks[0][1] + 24; x < 420; x += 114) blocks.push([x, x + 90]);
 
+  // Les deux premiers traits rejoignent chacun un coin du premier îlot et en deviennent le contour.
+  const corner = Math.min(...blocks.map(([x0]) => x0)) - 2;
+  const first = { pts: [[-1010, -5], [-715, -5], [-715, 6], [-640, 6], [-640, -3], [corner, -3], [corner, 2 - half]], start: -1010, gain: 1.15 };
+  const second = { pts: [[-715, 6], [-715, half - 9], [corner, half - 9], [corner, half - 2]], start: -704, gain: 0.8 };
+  traces.push(first, second);
+  const arrival = ({ pts, start }) => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : s), start);
+
   for (const [x0, x1] of blocks)
     for (const side of [-1, 1]) {
       const z = (v) => side * v;
+      const late = x0 - 2 === corner ? arrival(side < 0 ? first : second) - corner : 0;
       const far = half + 250;
       // Contour des îlots, dessiné depuis l'avenue comme une piste de circuit imprimé.
       for (const o of [0, 1.7, 3.6]) {
@@ -84,8 +92,8 @@ function createCity(half, nameHalf, name) {
         const b = x1 + 2 + o;
         const zz = half - 2 - o;
         const g = o ? 0.65 : 1;
-        traces.push({ pts: [[a, z(zz)], [b, z(zz)], [b, z(far)]], start: a, gain: g });
-        traces.push({ pts: [[a, z(zz)], [a, z(far)]], start: a + 8, gain: g });
+        traces.push({ pts: [[a, z(zz)], [b, z(zz)], [b, z(far)]], start: a + late, gain: g });
+        traces.push({ pts: [[a, z(zz)], [a, z(far)]], start: a + 8 + late, gain: g });
       }
       // Pistes internes, à angle droit.
       for (let k = 0; k < 5; k++) {
@@ -114,9 +122,6 @@ function createCity(half, nameHalf, name) {
         depth += d + (row % 2 ? 20 : 2);
       }
     }
-  // Le tout premier trait, seul dans le noir.
-  traces.push({ pts: [[-1010, -5], [-715, -5], [-715, 6], [-640, 6], [-640, -3], [-420, -3]], start: -1010, gain: 1.15 });
-  traces.push({ pts: [[-715, 6], [-715, half - 9], [-520, half - 9]], start: -704, gain: 0.8 });
 
   const city = createBlocks(boxes, { name });
   const lines = createTraces(traces);

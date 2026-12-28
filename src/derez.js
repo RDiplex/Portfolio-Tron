@@ -24,7 +24,7 @@ function trace(pane, limit) {
   const walk = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
     const host = node.parentElement;
-    if (!node.data.trim() || host.closest('h1, .floors > div:not(.up)')) continue;
+    if (!node.data.trim() || host.closest('h1, .floors > div:not(.up), .solo .floors > div:not(.open) dd')) continue;
     let look = styles.get(host);
     if (!look) {
       const s = getComputedStyle(host);

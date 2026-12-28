@@ -33,5 +33,6 @@ npm run build:single   # tout le site dans un seul fichier HTML, dans dist-singl
 - Si l'appareil peine, la définition baisse, puis le halo est retiré.
 - Avec les animations réduites ou sans WebGL, le contenu reste lisible sans intro.
 - Le bouton « Clu » échange le cyan et l'orange dans toute l'image (`src/post.js` pour la 3D, `.clu` dans `src/style.css` pour les textes).
-- Au défilement, chaque projet se présente dans son anneau ; `plan()` dans `src/main.js` règle les arrêts de la caméra.
+- Un geste (molette, doigt, flèches) mène à l'étape suivante : chaque projet dans son anneau, puis chaque section. `plan()` dans `src/main.js` règle ces étapes. Avec les animations réduites, le défilement reste celui du navigateur.
+- Sur écran étroit, les compétences s'ouvrent une par une et défilent toutes seules.
 - Un duel de motos est caché : taper `tron` au clavier, ou toucher cinq fois le nom en haut de l'écran. La fiche « Jeux vidéo » donne l'indice. Trois manches gagnantes ; l'adversaire progresse à chaque point qu'on lui prend.
