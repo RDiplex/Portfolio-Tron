@@ -9,6 +9,7 @@ const ORANGE = [1.0, 0.3, 0.05];
 
 // Trajet de la caméra, en fonction de la progression (0 = accueil, 1 = projets...).
 // Des courbes continues : la caméra ralentit devant une section sans jamais s'arrêter net.
+const FLOORS = 7;
 const TOWER_X = -36; // la tour est à côté du chemin, la caméra la longe
 const PATH = {
   y: track([[0, 9], [1, 15], [1.3, 16.5], [2, 13], [3, 24], [4, 7]]),
@@ -263,23 +264,28 @@ export function createGrid(aspect) {
           boxes.push({ x: side * (118 + k * 62 + rnd() * 30), z: z + rnd() * 20, w, h, d: 18 + rnd() * 26, seed: rnd(), lit: 0.55, tint: [0.12, 0.42, 0.54] });
         }
     boxes.push(...gate(-205, 1.25, ORANGE));
-    // La tour de données : cinq étages, du plus large au plus étroit.
-    let y = 2;
-    for (let i = 0; i < 5; i++) {
-      const w = 30 - i * 4;
-      for (let k = 0; k < 3; k++) boxes.push({ x: TOWER_X, y: y + k * 2.5, z: -890, w: w - k * 0.8, h: 1.7, d: w - k * 0.8, seed: 0.1, lit: 0, tint: [0.42, 1.25, 1.6] });
-      boxes.push({ x: TOWER_X, y: y + 7.6, z: -890, w: w * 0.62, h: 1.4, d: w * 0.62, seed: 0.1, lit: 0, tint: [0.7, 1.1, 1.2] });
-      y += 9.2;
-    }
     // Marches du portail.
     for (let i = 0; i < 4; i++) boxes.push({ x: 0, y: i * 1.6, z: -1190, w: 64 - i * 11, h: 1.6, d: 44 - i * 9, seed: 0.1, lit: 0, tint: CYAN });
     const blocks = createBlocks(boxes, { fog: 0.0042, side: THREE.DoubleSide });
     world.add(blocks.mesh);
 
+    // La tour de données : un étage par domaine de compétences, le premier en haut.
+    const floors = Array.from({ length: FLOORS }, (_, i) => {
+      const w = 15 + i * 2.7;
+      const y = (FLOORS - 1 - i) * 6.9 + 1;
+      const slab = (dy, h, k, tint) => ({ x: TOWER_X, y: y + dy, z: -890, w: w * k, h, d: w * k, seed: 0.1, lit: 0, tint });
+      const f = createBlocks([slab(0, 2.2, 1, [0.42, 1.25, 1.6]), slab(2.9, 2.2, 0.94, [0.42, 1.25, 1.6]), slab(5.6, 0.8, 0.6, [0.6, 1.1, 1.2])], { fog: 0.0042, side: THREE.DoubleSide });
+      world.add(f.mesh);
+      return f;
+    });
+
     const discs = [
       [-1, 17, -372, 13],
-      [-21, 13, -402, 9],
-      [21, 15, -412, 9],
+      [-23, 12, -402, 8.5],
+      [22, 13, -406, 8.5],
+      [-17, 33, -424, 7],
+      [17, 34, -428, 7],
+      [0, 43, -440, 7],
     ].map(([x, dy, z, r], i) => {
       const d = createDisc(r, i === 0 ? CYAN : [0.16, 0.6, 0.82]);
       d.group.position.set(x, dy, z);
@@ -290,7 +296,7 @@ export function createGrid(aspect) {
     const beam = createBeam(-1190);
     const bike = createBike();
     world.add(spiral.mesh, beam.group, bike.group);
-    return { world, discs, spiral, beam, bike };
+    return { world, floors, discs, spiral, beam, bike };
   };
 
   const real = build();
@@ -342,15 +348,17 @@ export function createGrid(aspect) {
     for (const s of [real, mirror]) s.spiral.material.uniforms.uScale.value = h * 1.1;
   }
 
-  const cur = { focus: 0 };
+  const cur = { focus: 0, floor: 0 };
   const look = new THREE.Vector3();
-  const glow = [1, 0.5, 0.5];
+  const glow = [1, 0.5, 0.5, 0.5, 0.5, 0.5];
+  const level = Array(FLOORS).fill(0.5);
 
   return {
     scene,
     camera,
     resize,
     setFocus: (i) => (cur.focus = i),
+    setFloor: (i) => (cur.floor = i),
     // `progress` : position dans le trajet, `speed` : sections par seconde,
     // `arrive` : 0 au sortir de l'intro, 1 posé.
     update(progress, speed, time, dt, pointer, arrive) {
@@ -372,12 +380,14 @@ export function createGrid(aspect) {
         n.mesh.visible = camera.position.z > -88;
       });
       glow.forEach((g, k) => (glow[k] = g + ((k === cur.focus ? 1.25 : 0.45) - g) * Math.min(1, dt * 6)));
+      level.forEach((v, k) => (level[k] = v + ((k === cur.floor ? 1.9 : 0.42) - v) * Math.min(1, dt * 6)));
       for (const s of [real, mirror]) {
+        s.floors.forEach((f, k) => (f.material.uniforms.uEdge.value = level[k]));
         const c = camera.position.z;
         s.bike.update(p, speed, time, dt, arrive, portrait ? 0.42 : 1);
         s.discs.forEach((d, k) => {
           d.uniforms.uFade.value = smooth(-50, -170, c);
-          d.group.visible = c > -440 && c < -50;
+          d.group.visible = c > -460 && c < -50;
           d.uniforms.uTime.value = time;
           d.uniforms.uGlow.value = glow[k];
           d.group.rotation.y = Math.sin(time * 0.35 + k * 1.9) * 0.42;

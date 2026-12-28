@@ -216,6 +216,14 @@ function start() {
   });
   replay.addEventListener('click', () => playIntro());
 
+  document.querySelectorAll('.floors details').forEach((d, i) => {
+    d.addEventListener('toggle', () => d.open && grid.setFloor(i));
+    d.addEventListener('pointerenter', () => grid.setFloor(i));
+  });
+  document.querySelector('.floors').addEventListener('pointerleave', () => {
+    const i = [...document.querySelectorAll('.floors details')].findIndex((d) => d.open);
+    if (i >= 0) grid.setFloor(i);
+  });
   document.querySelectorAll('.projects li').forEach((li, i) => {
     li.addEventListener('pointerenter', () => grid.setFocus(i));
     li.addEventListener('focusin', () => grid.setFocus(i));
@@ -272,6 +280,18 @@ try {
   root.dataset.flat = '';
   replay.hidden = true;
 }
+
+// Fiches des projets.
+document.querySelectorAll('[data-open]').forEach((b) =>
+  b.addEventListener('click', () => {
+    const sheet = document.querySelector(`#fiche-${b.dataset.open}`);
+    sheet.showModal();
+    sheet.scrollTop = 0;
+  }),
+);
+document.querySelectorAll('dialog').forEach((d) =>
+  d.addEventListener('click', (e) => (e.target === d || e.target.closest('.close')) && d.close()),
+);
 
 const links = [...document.querySelectorAll('header nav a')];
 const spy = new IntersectionObserver(

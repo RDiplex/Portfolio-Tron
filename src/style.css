@@ -121,10 +121,8 @@ h2 {
   letter-spacing: -0.02em;
   text-shadow: 0 0 34px rgb(90 200 235 / 0.55);
 }
-h3 { margin: 0; font-size: 1.4rem; font-stretch: 112%; font-weight: 600; line-height: 1.25; }
 p { margin: 0; max-width: 34rem; text-wrap: pretty; }
 .lead { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.5; }
-.draft { margin-top: 1.6rem; font-size: 0.875rem; color: var(--haze); }
 
 #accueil .pane {
   max-width: none;
@@ -135,25 +133,107 @@ p { margin: 0; max-width: 34rem; text-wrap: pretty; }
   gap: 1.1rem;
 }
 
-.projects, .floors { list-style: none; margin: 0; padding: 0; width: 100%; }
-.projects li { padding: 1rem 0 1rem 1.3rem; position: relative; color: var(--haze); transition: color 0.25s; }
-.projects li::before {
+.projects, .ways { list-style: none; margin: 0; padding: 0; width: 100%; }
+.projects button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  width: 100%;
+  padding: 0.7rem 0 0.7rem 1.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--haze);
+  cursor: pointer;
+}
+.projects strong { font-size: 1.35rem; font-stretch: 112%; font-weight: 600; color: var(--ink); transition: color 0.2s; }
+.projects span { grid-row: 2; }
+.projects time { font-variant-numeric: tabular-nums; align-self: center; }
+.projects button::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 1.55rem;
-  width: 0.5rem;
-  height: 0.5rem;
+  top: 1.2rem;
+  width: 0.55rem;
+  height: 0.55rem;
   border: 2px solid var(--neon);
   border-radius: 50%;
   transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
-.projects h3 { color: var(--ink); }
-.projects li:hover { color: var(--ink); }
-.projects li:hover::before { background: var(--enemy); border-color: var(--enemy); box-shadow: 0 0 16px var(--enemy); }
+.projects button:hover strong { color: var(--enemy); }
+.projects button:is(:hover, :focus-visible)::before { background: var(--enemy); border-color: var(--enemy); box-shadow: 0 0 16px var(--enemy); }
 
-.floors { margin-top: 1.6rem; }
-.floors li { padding: 0.55rem 0; font-size: 1.2rem; font-weight: 500; border-top: 1px solid rgb(170 221 238 / 0.22); }
+#a-propos p + p { margin-top: 1rem; }
+.now { font-weight: 600; font-size: 1.15rem; }
+.likes { color: var(--haze); }
+
+.floors { width: 100%; }
+.floors details { border-top: 1px solid rgb(170 221 238 / 0.22); }
+.floors summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--haze);
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.floors summary::-webkit-details-marker { display: none; }
+.floors summary:hover { color: var(--enemy); }
+.floors [open] summary { color: var(--ink); font-weight: 600; }
+.floors p { padding-bottom: 0.9rem; line-height: 1.5; }
+
+.ways { margin-top: 1.2rem; }
+.ways a { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.2rem; font-weight: 500; text-decoration-color: var(--neon); text-decoration-thickness: 2px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+.ways a:hover { color: var(--enemy); text-decoration-color: var(--enemy); }
+
+/* Fiche d'un projet : un panneau qui glisse depuis la droite. */
+dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 720px);
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 2px solid var(--neon);
+  color: var(--ink);
+  background: #020a11;
+  box-shadow: 0 0 60px rgb(79 195 234 / 0.35);
+  overscroll-behavior: contain;
+}
+dialog[open] { animation: slide 0.35s cubic-bezier(0.2, 0.8, 0.1, 1); }
+@keyframes slide { from { transform: translateX(60px); opacity: 0; } }
+dialog::backdrop { background: rgb(0 1 5 / 0.6); }
+html:has(dialog[open]) { overflow: hidden; }
+article { padding: 24px clamp(20px, 5vw, 48px) 56px; }
+article h2 { margin: 0.4rem 0 0.4rem; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+article p + p { margin-top: 0.9rem; }
+.when { color: var(--neon); font-weight: 500; }
+.close {
+  position: sticky;
+  top: 16px;
+  display: block;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 1.1rem;
+  border: 0;
+  background: var(--neon);
+  color: var(--void);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.close:hover { background: var(--enemy); }
+.shots { display: grid; gap: 16px; margin-top: 2rem; }
+.shots img { display: block; width: 100%; height: auto; }
 
 .go, #skip {
   display: inline-grid;
@@ -207,13 +287,28 @@ html[data-flat] #still { display: block; width: min(86vw, 760px); }
   .pane { max-width: none; justify-content: flex-end; padding-bottom: 32px; }
   section:not(#accueil) .pane::before { inset: 0; background: linear-gradient(transparent 36%, rgb(0 1 5 / 0.88) 58%); }
   h2 { margin-bottom: 0.7rem; }
-  h3 { font-size: 1.2rem; }
-  .projects li { padding-block: 0.5rem; }
-  .projects li::before { top: 0.95rem; }
-  .projects p { font-size: 1rem; line-height: 1.4; }
-  .floors { margin-top: 0.8rem; }
-  .floors li { padding: 0.3rem 0; font-size: 1.05rem; }
-  .draft { margin-top: 0.8rem; }
+  .projects button { padding-block: 0.3rem; line-height: 1.25; }
+  .projects button::before { top: 0.65rem; }
+  .projects strong { font-size: 1.1rem; }
+  .projects span, .projects time { font-size: 0.9375rem; }
+  #a-propos p { font-size: 1rem; line-height: 1.45; }
+  #a-propos p + p { margin-top: 0.6rem; }
+  .floors summary { min-height: 40px; font-size: 1.05rem; }
+  .floors p { font-size: 0.9375rem; line-height: 1.4; padding-bottom: 0.5rem; }
+}
+
+/* Écrans bas : tout doit tenir sous l'en-tête. */
+@media (max-height: 740px) {
+  .pane { padding-top: 84px; padding-bottom: 20px; }
+  h2 { font-size: clamp(1.8rem, 6.5vh, 2.8rem); margin-bottom: 0.5rem; }
+  .lead { font-size: 1.05rem; line-height: 1.4; }
+  .projects button { padding-block: 0.25rem; line-height: 1.25; }
+  .projects button::before { top: 0.6rem; }
+  .projects strong { font-size: 1.05rem; }
+  .projects span, .projects time, #a-propos p, .floors p { font-size: 0.9375rem; line-height: 1.35; }
+  #a-propos p + p { margin-top: 0.5rem; }
+  .floors summary { min-height: 34px; font-size: 1rem; }
+  .floors p { padding-bottom: 0.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
